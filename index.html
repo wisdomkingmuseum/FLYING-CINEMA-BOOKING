@@ -735,8 +735,8 @@
     </p>
 
     <div class="form-group">
-      <label>วันที่ต้องการเข้าชม *</label>
-      <input type="date" id="bookDate" class="form-control">
+      <label>วันที่ต้องการเข้าชม * (เลือกได้เฉพาะวันที่ 4 - 6 ธันวาคม 2026)</label>
+      <input type="date" id="bookDate" class="form-control" min="2026-12-04" max="2026-12-06">
     </div>
 
     <div class="form-group">
@@ -785,8 +785,8 @@
     </div>
 
     <div class="form-group">
-      <label>เลือกวันที่ตรวจสอบรอบ</label>
-      <input type="date" id="scheduleDate" class="form-control">
+      <label>เลือกวันที่ตรวจสอบรอบ (วันที่ 4 - 6 ธันวาคม 2026)</label>
+      <input type="date" id="scheduleDate" class="form-control" min="2026-12-04" max="2026-12-06">
     </div>
 
     <div class="summary-banner">
@@ -949,6 +949,9 @@
   var ADMIN_PIN = "1234";
   var MAX_SEATS_PER_ROUND = 12;
 
+  var ALLOWED_START_DATE = "2026-12-04";
+  var ALLOWED_END_DATE = "2026-12-06";
+
   var ROUNDS = [
     "รอบที่ 1 เวลา 09.00 น.",
     "รอบที่ 2 เวลา 09.30 น.",
@@ -977,8 +980,20 @@
     return d.getFullYear() + "-" + m + "-" + day;
   }
 
+  function isAllowedBookingDate(dateStr) {
+    var norm = normalizeDateStr(dateStr);
+    return norm >= ALLOWED_START_DATE && norm <= ALLOWED_END_DATE;
+  }
+
+  function clampBookingDate(dateStr) {
+    var norm = normalizeDateStr(dateStr);
+    if (!norm || norm < ALLOWED_START_DATE) return ALLOWED_START_DATE;
+    if (norm > ALLOWED_END_DATE) return ALLOWED_END_DATE;
+    return norm;
+  }
+
   var todayStr = getTodayStr();
-  adminSelectedDate = todayStr;
+  adminSelectedDate = isAllowedBookingDate(todayStr) ? todayStr : ALLOWED_START_DATE;
 
   function byId(id) {
     return document.getElementById(id);
@@ -1054,9 +1069,17 @@
 
     if (viewName === "book") {
       setStatus("bookingStatusBox", "");
+      var bDate = byId("bookDate");
+      if (bDate && !isAllowedBookingDate(bDate.value)) {
+        bDate.value = ALLOWED_START_DATE;
+      }
       renderBookingRounds();
       syncFromGoogleSheet(function() { renderBookingRounds(); });
     } else if (viewName === "schedule") {
+      var sDate = byId("scheduleDate");
+      if (sDate && !isAllowedBookingDate(sDate.value)) {
+        sDate.value = ALLOWED_START_DATE;
+      }
       renderScheduleView();
       syncFromGoogleSheet(function() { renderScheduleView(); });
     } else if (viewName === "tickets") {
@@ -1168,7 +1191,14 @@
     var grid = byId("bookingRoundsGrid");
     if (!grid) return;
 
-    var date = (dateInput && dateInput.value) ? dateInput.value : todayStr;
+    var rawVal = dateInput ? dateInput.value : ALLOWED_START_DATE;
+    if (rawVal && !isAllowedBookingDate(rawVal)) {
+      var clamped = clampBookingDate(rawVal);
+      if (dateInput) dateInput.value = clamped;
+      rawVal = clamped;
+      setStatus("bookingStatusBox", "เลือกจองเข้าชมได้เฉพาะวันที่ 4 - 6 ธันวาคม 2026 เท่านั้น", "error");
+    }
+    var date = rawVal || ALLOWED_START_DATE;
     grid.innerHTML = "";
 
     for (var i = 0; i < ROUNDS.length; i++) {
@@ -1233,11 +1263,17 @@
   function handleBookingSubmit() {
     var dateEl = byId("bookDate");
     var contactEl = byId("bookContact");
-    var date = dateEl ? dateEl.value : todayStr;
+    var date = dateEl ? normalizeDateStr(dateEl.value) : "";
     var contact = contactEl ? contactEl.value.trim() : "";
 
     if (!date) {
-      setStatus("bookingStatusBox", "กรุณาเลือกวันที่เข้าชม", "error");
+      setStatus("bookingStatusBox", "กรุณาเลือกวันที่เข้าชม (วันที่ 4 - 6 ธันวาคม 2026)", "error");
+      return;
+    }
+    if (!isAllowedBookingDate(date)) {
+      if (dateEl) dateEl.value = ALLOWED_START_DATE;
+      renderBookingRounds();
+      setStatus("bookingStatusBox", "สามารถเลือกจองเข้าชมได้เฉพาะวันที่ 4 - 6 ธันวาคม 2026 เท่านั้น", "error");
       return;
     }
     if (!selectedRound) {
@@ -1325,7 +1361,13 @@
     var grid = byId("scheduleRoundsGrid");
     if (!grid) return;
 
-    var date = (dateEl && dateEl.value) ? dateEl.value : todayStr;
+    var rawVal = dateEl ? dateEl.value : ALLOWED_START_DATE;
+    if (rawVal && !isAllowedBookingDate(rawVal)) {
+      var clamped = clampBookingDate(rawVal);
+      if (dateEl) dateEl.value = clamped;
+      rawVal = clamped;
+    }
+    var date = rawVal || ALLOWED_START_DATE;
     grid.innerHTML = "";
     var totalRem = 0;
 
@@ -1676,17 +1718,31 @@
   }
 
   document.addEventListener("DOMContentLoaded", function() {
+    var defaultAllowedDate = isAllowedBookingDate(todayStr) ? todayStr : ALLOWED_START_DATE;
     var bookDate = byId("bookDate");
     var scheduleDate = byId("scheduleDate");
     var adminFilterDate = byId("adminFilterDate");
-    if (bookDate && !bookDate.value) bookDate.value = todayStr;
-    if (scheduleDate && !scheduleDate.value) scheduleDate.value = todayStr;
-    if (adminFilterDate && !adminFilterDate.value) adminFilterDate.value = todayStr;
+    if (bookDate) {
+      bookDate.min = ALLOWED_START_DATE;
+      bookDate.max = ALLOWED_END_DATE;
+      if (!bookDate.value || !isAllowedBookingDate(bookDate.value)) bookDate.value = defaultAllowedDate;
+    }
+    if (scheduleDate) {
+      scheduleDate.min = ALLOWED_START_DATE;
+      scheduleDate.max = ALLOWED_END_DATE;
+      if (!scheduleDate.value || !isAllowedBookingDate(scheduleDate.value)) scheduleDate.value = defaultAllowedDate;
+    }
+    if (adminFilterDate && !adminFilterDate.value) adminFilterDate.value = adminSelectedDate;
 
-    if (bookDate) bookDate.addEventListener("change", renderBookingRounds);
+    if (bookDate) {
+      bookDate.addEventListener("change", function() {
+        selectedRound = "";
+        renderBookingRounds();
+      });
+    }
     if (scheduleDate) scheduleDate.addEventListener("change", renderScheduleView);
     if (adminFilterDate) adminFilterDate.addEventListener("change", function() {
-      adminSelectedDate = adminFilterDate.value || todayStr;
+      adminSelectedDate = adminFilterDate.value || adminSelectedDate;
       renderAdminDashboard();
     });
 
