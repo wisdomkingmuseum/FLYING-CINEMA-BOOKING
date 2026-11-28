@@ -1,1660 +1,1388 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>เกษตรอนาคต FLYING CINEMA โรงภาพยนตร์ 5 มิติ</title>
-  <!-- โหลด Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- โหลดฟอนต์ Prompt และ Kanit -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- โหลด Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- โหลด SheetJS (XLSX) สำหรับ Export ไฟล์ Excel แท้ (.xlsx) -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Prompt', 'Kanit', 'sans-serif'],
-          },
-          colors: {
-            appBg: '#1e202c',
-            cardSurface: '#2b2d3c',
-            btnDark: '#1a1b26',
-            btnDarkHover: '#13141c',
-            neonCyan: '#00e5ff',
-            neonGreen: '#39ff14',
-          },
-          boxShadow: {
-            'neon-cyan': '0 0 15px rgba(0, 229, 255, 0.35)',
-            'neon-green': '0 0 15px rgba(57, 255, 20, 0.3)',
-            'deep': '0 10px 25px -5px rgba(0, 0, 0, 0.5)',
-          }
-        }
-      }
-    };
-  </script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกษตรอนาคต FLYING CINEMA - พิพิธภัณฑ์ในหลวงรักเรา ชั้น 2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  
   <style>
+    :root {
+      --bg-dark: #282936;
+      --bg-card: #1d1e28;
+      --bg-card-hover: #242634;
+      --accent-cyan: #00e5ff;
+      --accent-green: #76ff03;
+      --text-main: #ffffff;
+      --text-muted: #b0b3c6;
+      --danger: #ff4d6d;
+      --warning: #ffb703;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+    }
+
     body {
-      background-color: #1e202c;
-      color: #ffffff;
-      font-family: 'Prompt', 'Kanit', sans-serif;
-      overflow-x: hidden;
+      background-color: #16171f;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
     }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #1a1b26;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #3f4257;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #00e5ff;
-    }
-
-    /* เอฟเฟกต์กรอบเรืองแสงแบบ Futuristic */
-    .futuristic-border {
-      border: 1px solid rgba(0, 229, 255, 0.25);
-    }
-    .futuristic-border-hover:hover {
-      border-color: rgba(0, 229, 255, 0.7);
-      box-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
-    }
-
-    /* รอยปรุของตั๋ว E-Ticket */
-    .ticket-divider {
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg-dark);
+      min-height: 100vh;
+      padding: 16px;
       position: relative;
-      border-top: 2px dashed rgba(255, 255, 255, 0.2);
-    }
-    .ticket-divider::before,
-    .ticket-divider::after {
-      content: '';
-      position: absolute;
-      top: -12px;
-      width: 24px;
-      height: 24px;
-      background-color: #1e202c;
-      border-radius: 9999px;
-    }
-    .ticket-divider::before {
-      left: -28px;
-    }
-    .ticket-divider::after {
-      right: -28px;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
     }
 
-    @keyframes pulseGlow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.75; transform: scale(1.06); }
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
     }
-    .animate-pulse-glow {
-      animation: pulseGlow 2s infinite;
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 6px 12px 6px 6px;
+      border-radius: 14px;
+      gap: 10px;
+      flex: 1;
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
+
+    .mascot-img {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    .brand-title span {
+      font-size: 0.68rem;
+      color: var(--accent-cyan);
+      display: block;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-admin {
+      background: var(--bg-card);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-admin:hover {
+      background: #2f3142;
+      border-color: var(--accent-cyan);
+    }
+
+    .bell-btn {
+      position: relative;
+      background: var(--bg-card);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .bell-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--danger);
+      color: white;
+      font-size: 0.65rem;
+      font-weight: bold;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    /* Description */
+    .zone-desc {
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #e2e4f0;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      border-left: 3px solid var(--accent-green);
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      background: var(--bg-card);
+    }
+
+    .hero-banner img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      max-height: 240px;
+    }
+
+    /* 4 Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: auto;
+      padding-bottom: 10px;
+    }
+
+    .menu-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 20px;
+      padding: 22px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      min-height: 115px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    .menu-card:hover {
+      background: var(--bg-card-hover);
+      transform: translateY(-3px);
+      border-color: var(--accent-cyan);
+    }
+
+    .menu-card i {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+      color: var(--accent-cyan);
+    }
+
+    .menu-card:nth-child(2) i { color: var(--accent-green); }
+    .menu-card:nth-child(3) i { color: #ffd166; }
+    .menu-card:nth-child(4) i { color: #ff6b6b; }
+
+    .menu-card span {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* Sub-pages / Modals */
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sub-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .btn-back {
+      background: var(--bg-card);
+      border: none;
+      color: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sub-header h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .visitor-card {
+      background: rgba(29, 30, 40, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .visitor-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+
+    .btn-remove-visitor {
+      background: rgba(255, 77, 109, 0.2);
+      color: var(--danger);
+      border: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .visitor-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-add-visitor {
+      width: 100%;
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--accent-cyan);
+      border: 1px dashed var(--accent-cyan);
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    /* Rounds Grid */
+    .rounds-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .round-item {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .round-item.selected {
+      border: 2px solid var(--accent-green);
+      background: rgba(118, 255, 3, 0.1);
+    }
+
+    .round-item.full {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: var(--danger);
+    }
+
+    .round-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .seat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: rgba(0, 229, 255, 0.15);
+      color: var(--accent-cyan);
+      width: fit-content;
+    }
+
+    .seat-badge.low {
+      background: rgba(255, 183, 3, 0.2);
+      color: var(--warning);
+    }
+
+    .seat-badge.full {
+      background: rgba(255, 77, 109, 0.2);
+      color: var(--danger);
+    }
+
+    .warning-box {
+      background: rgba(255, 183, 3, 0.12);
+      border: 1px solid var(--warning);
+      color: #ffe8a3;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: #fff;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Schedule Summary Card */
+    .summary-banner {
+      background: linear-gradient(135deg, #1d1e28, #2a2d3d);
+      border: 1px solid var(--accent-cyan);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .summary-banner .big-num {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent-green);
+    }
+
+    /* E-Ticket */
+    .eticket {
+      background: #fff;
+      color: #1d1e28;
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    .eticket-header {
+      background: linear-gradient(135deg, #1d1e28, #2e3244);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .eticket-body {
+      padding: 16px;
+      border-bottom: 2px dashed #ccc;
+      position: relative;
+    }
+
+    .eticket-info p {
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .eticket-qr {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px;
+      background: #f8f9fa;
+    }
+
+    .eticket-notice {
+      background: #fff3cd;
+      color: #856404;
+      font-size: 0.78rem;
+      padding: 8px 12px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .btn-cancel-ticket {
+      width: 100%;
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Rules Styling */
+    .rules-content {
+      background: var(--bg-card);
+      padding: 16px;
+      border-radius: 16px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+
+    .rules-content h3 {
+      color: var(--accent-cyan);
+      margin: 14px 0 6px;
+      font-size: 1rem;
+    }
+
+    .rules-content h3.danger-title {
+      color: var(--danger);
+    }
+
+    .rules-content ul {
+      padding-left: 20px;
+      margin-bottom: 10px;
+    }
+
+    /* Modal Popup */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-dark);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    /* Loader */
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 23, 31, 0.85);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid rgba(255,255,255,0.1);
+      border-top-color: var(--accent-cyan);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .stat-card h4 { font-size: 0.78rem; color: var(--text-muted); }
+    .stat-card p { font-size: 1.5rem; font-weight: 700; color: var(--accent-green); }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-start bg-[#1e202c] text-white selection:bg-cyan-400 selection:text-slate-900">
+<body>
 
-  <!-- Container หลักจำลองสัดส่วน Mobile-First App สวยงามเต็มตาทุกหน้าจอ -->
-  <div class="w-full max-w-md sm:max-w-lg md:max-w-xl min-h-screen bg-[#2b2d3c] shadow-2xl flex flex-col relative border-x border-white/5">
-
-    <!-- ==================== 1. ส่วนหัว (HEADER) ==================== -->
-    <header class="sticky top-0 z-30 bg-[#2b2d3c]/95 backdrop-blur-md px-3.5 py-3 border-b border-white/10 flex items-center justify-between gap-2">
-      <!-- ด้านซ้าย: ไอคอนมาสคอต + ชื่อโซน -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <!-- กล่องไอคอนมาสคอต (อัปโหลด/เปลี่ยนภาพได้) -->
-        <div class="relative group shrink-0">
-          <div id="mascotContainer" onclick="document.getElementById('mascotInput').click()" title="คลิกเพื่อเปลี่ยนรูปมาสคอต"
-               class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white p-1 flex items-center justify-center cursor-pointer overflow-hidden shadow-md ring-2 ring-cyan-400/50 hover:ring-cyan-300 transition">
-            <!-- SVG มาสคอตหุ่นยนต์เกษตรอัจฉริยะเริ่มต้น -->
-            <svg id="defaultMascotSvg" viewBox="0 0 64 64" class="w-full h-full">
-              <rect x="10" y="16" width="44" height="36" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
-              <rect x="16" y="23" width="32" height="20" rx="8" fill="#0f172a"/>
-              <circle cx="25" cy="33" r="4" fill="#00e5ff"/>
-              <circle cx="39" cy="33" r="4" fill="#00e5ff"/>
-              <path d="M27 39 Q32 42 37 39" stroke="#39ff14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-              <!-- ใบไม้บนหัวมาสคอต -->
-              <path d="M32 16 C32 8, 42 6, 44 12 C40 16, 34 16, 32 16 Z" fill="#22c55e"/>
-              <path d="M32 16 C32 10, 23 8, 21 13 C25 16, 30 16, 32 16 Z" fill="#4ade80"/>
-              <rect x="5" y="28" width="5" height="12" rx="2.5" fill="#0284c7"/>
-              <rect x="54" y="28" width="5" height="12" rx="2.5" fill="#0284c7"/>
-            </svg>
-            <img id="customMascotImg" src="" alt="มาสคอตเกษตรอนาคต" class="hidden w-full h-full object-cover rounded-xl" />
-          </div>
-          <!-- ไอคอนกล้องเล็กๆ บอกว่าเปลี่ยนรูปได้ -->
-          <button type="button" onclick="document.getElementById('mascotInput').click()"
-                  class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-cyan-500 text-slate-950 flex items-center justify-center shadow hover:bg-cyan-400 transition"
-                  title="อัปโหลดรูปมาสคอตเอง">
-            <i data-lucide="camera" class="w-3 h-3"></i>
-          </button>
-          <input type="file" id="mascotInput" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'mascot')" />
-        </div>
-
-        <!-- ชื่อโซนและคำบรรยายรอง -->
-        <div class="bg-[#1a1b26]/80 px-3 py-1.5 rounded-2xl border border-white/10 min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-wide text-white leading-tight truncate">
-            เกษตรอนาคต
-          </h1>
-          <p class="text-[10px] sm:text-xs font-medium text-cyan-300 tracking-wider truncate">
-            FLYING CINEMA <span class="text-emerald-300">โรงภาพยนตร์ 5 มิติ</span>
-          </p>
-        </div>
+<div class="app-container">
+  <!-- Top Header -->
+  <header class="header">
+    <div class="brand-box" onclick="showView('home')" style="cursor:pointer;">
+      <img src="https://i.postimg.cc/yNFg2SrR/Screenshot-2026-11-28-134524.png " onerror="this.src='https://i.postimg.cc/yNFg2SrR/Screenshot-2026-11-28-134524.png " id="mascotImg">
+      <div class="brand-title">
+        <h1>เกษตรอนาคต</h1>
+        <span>FLYING CINEMA โรงภาพยนตร์ 5 มิติ</span>
       </div>
-
-      <!-- มุมขวาบน: ปุ่มแอดมิน + กระดิ่งแจ้งเตือนข้อความจากแอดมิน -->
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" onclick="openAdminModal()"
-                class="bg-[#1a1b26] hover:bg-[#13141c] text-white font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border border-white/15 hover:border-cyan-400/50 transition shadow-md active:scale-95">
-          แอดมิน
-        </button>
-
-        <button type="button" onclick="openInboxModal()" title="ข้อความแจ้งเตือนจากแอดมิน"
-                class="relative w-10 h-10 rounded-2xl bg-[#1a1b26] hover:bg-[#13141c] flex items-center justify-center border border-white/15 hover:border-cyan-400/50 transition shadow-md active:scale-95">
-          <i data-lucide="bell" class="w-5 h-5 text-white"></i>
-          <!-- จุดแดงแจ้งเตือนเมื่อมีข้อความส่วนตัวจากแอดมิน -->
-          <span id="unreadBadge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-[#2b2d3c] animate-pulse">
-            1
-          </span>
-        </button>
-      </div>
-    </header>
-
-    <!-- ==================== พื้นที่เนื้อหาหลัก ==================== -->
-    <main class="flex-1 px-4 pt-3.5 pb-8 flex flex-col gap-4">
-
-      <!-- 2. ส่วนคำบรรยายโซน -->
-      <section class="bg-[#1a1b26]/55 rounded-2xl p-3.5 border border-white/10">
-        <p class="text-xs sm:text-sm text-gray-100 leading-relaxed font-normal">
-          จองเข้าชมนิทรรศการเกษตรอนาคต พิพิธภัณฑ์ในหลวงรักเรา ชั้น 2 จำกัดรอบละไม่เกิน <span class="text-cyan-300 font-semibold">12 ท่าน</span> จอง 1 คน / 1 บัตรเข้าชม หากจองให้ท่านอื่นสามารถกดจองเพิ่มและระบุชื่อ-อายุของผู้เข้าชมแต่ละท่านได้ และโปรดอ่านกติกาสำคัญก่อนเข้าชม
-        </p>
-      </section>
-
-      <!-- 3. ส่วนภาพตัวอย่างโซนนิทรรศการ (Banner กลางจอ + ปุ่มเปลี่ยนรูปได้) -->
-      <section class="relative rounded-2xl overflow-hidden shadow-deep border border-cyan-400/30 bg-[#141824] group">
-        <!-- แสดงภาพตัวอย่างโซน (ใช้ภาพที่อัปโหลด หรือแบนเนอร์กราฟิกที่สร้างให้เหมือนภาพ pr.jpg 100%) -->
-        <div id="bannerWrapper" class="relative w-full aspect-[4/3] sm:aspect-[16/11] overflow-hidden">
-          <!-- รูปอัปโหลดของผู้ใช้ (ถ้ามี) -->
-          <img id="customBannerImg" src="" alt="โซนเกษตรอนาคต" class="hidden w-full h-full object-cover" />
-
-          <!-- แบนเนอร์เริ่มต้นจำลองบรรยากาศภาพ pr.jpg (โรงภาพยนตร์ 5 มิติ + โดรน + โซนเกษตรอนาคต) -->
-          <div id="defaultBannerGraphic" class="w-full h-full relative flex flex-col justify-between p-4 select-none overflow-hidden"
-               style="background: radial-gradient(circle at 50% 25%, #0e4d92 0%, #091e42 55%, #06281e 100%);">
-            <!-- Grid พื้นหลังไฮเทค -->
-            <div class="absolute inset-0 opacity-20"
-                 style="background-image: linear-gradient(#00e5ff 1px, transparent 1px), linear-gradient(90deg, #00e5ff 1px, transparent 1px); background-size: 28px 28px;"></div>
-
-            <!-- แสงเรืองด้านบน (จอ 5D Simulator) -->
-            <div class="relative z-10 flex items-center justify-between text-[10px] sm:text-xs text-cyan-200/90">
-              <span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 backdrop-blur-sm">
-                FOREST ECOSYSTEM DYNAMICS
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 backdrop-blur-sm">
-                5D DRONE SIMULATOR
-              </span>
-            </div>
-
-            <!-- วงแหวนนีออนและชื่อโซนตรงกลาง -->
-            <div class="relative z-10 my-auto text-center py-2">
-              <div class="inline-block relative px-5 py-2.5 rounded-full border-2 border-cyan-400/70 bg-slate-950/55 shadow-[0_0_25px_rgba(0,229,255,0.45)] backdrop-blur-xs">
-                <div class="text-xs sm:text-sm font-bold text-white tracking-wider">โซน</div>
-                <div class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-none drop-shadow">
-                  <span class="text-white">เกษตร</span><span class="text-[#5ce65c]">อนาคต</span>
-                </div>
-              </div>
-              <p class="mt-2 text-xs sm:text-sm font-medium text-cyan-200 drop-shadow">
-                — พุ่งทะยานสู่โลกเกษตรแห่ง<span class="text-[#5ce65c] font-bold">อนาคต</span> —
-              </p>
-            </div>
-
-            <!-- แถบล่างข้อมูลโรงภาพยนตร์ 5 มิติ + โดรน SVG -->
-            <div class="relative z-10 flex items-end justify-between gap-2 pt-2 border-t border-white/15">
-              <div class="text-left space-y-1">
-                <div class="inline-flex items-center gap-1.5 bg-sky-950/80 border border-cyan-400/40 px-2.5 py-1 rounded-xl">
-                  <i data-lucide="film" class="w-4 h-4 text-cyan-300"></i>
-                  <span class="text-[11px] sm:text-xs font-semibold text-white">ด้วย “โดรน” โรงภาพยนตร์ 5 มิติ</span>
-                </div>
-                <div class="flex items-center gap-1 text-[10px] sm:text-xs text-amber-300 font-medium">
-                  <i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i>
-                  <span>ณ โซนเกษตรอนาคต พิพิธภัณฑ์ในหลวงรักเรา ชั้น 2</span>
-                </div>
-              </div>
-
-              <!-- ไอคอนโดรน SVG -->
-              <div class="shrink-0 flex flex-col items-end">
-                <svg class="w-16 h-11 sm:w-20 sm:h-14 drop-shadow-[0_0_10px_rgba(0,229,255,0.6)]" viewBox="0 0 120 70" fill="none">
-                  <ellipse cx="25" cy="18" rx="20" ry="4" fill="#00e5ff" fill-opacity="0.45"/>
-                  <ellipse cx="95" cy="18" rx="20" ry="4" fill="#00e5ff" fill-opacity="0.45"/>
-                  <line x1="25" y1="18" x2="25" y2="28" stroke="#cbd5e1" stroke-width="3"/>
-                  <line x1="95" y1="18" x2="95" y2="28" stroke="#cbd5e1" stroke-width="3"/>
-                  <path d="M22 28 L98 28 L82 40 L38 40 Z" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/>
-                  <rect x="48" y="40" width="24" height="12" rx="4" fill="#1e293b" stroke="#00e5ff" stroke-width="1.5"/>
-                  <circle cx="60" cy="46" r="4" fill="#00e5ff"/>
-                  <path d="M40 40 L33 56 M80 40 L87 56" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-                <span class="bg-amber-400 text-slate-950 font-extrabold text-[10px] sm:text-xs px-2.5 py-0.5 rounded-lg shadow">
-                  เข้าชมฟรี!
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ปุ่มมุมภาพสำหรับอัปโหลด/เปลี่ยนภาพตัวอย่างโซน -->
-        <button type="button" onclick="document.getElementById('bannerInput').click()"
-                class="absolute top-2.5 right-2.5 z-20 bg-slate-950/75 hover:bg-slate-900 text-white/90 hover:text-cyan-300 text-[11px] px-2.5 py-1.5 rounded-xl border border-white/20 backdrop-blur-md flex items-center gap-1.5 transition shadow">
-          <i data-lucide="image-plus" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span>เปลี่ยนภาพโซน</span>
-        </button>
-        <input type="file" id="bannerInput" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'banner')" />
-      </section>
-
-      <!-- แถบสถานะสรุปที่นั่งว่างวันนี้แบบย่อ -->
-      <div class="flex items-center justify-between bg-[#1a1b26] px-4 py-2.5 rounded-2xl border border-white/10 text-xs sm:text-sm">
-        <div class="flex items-center gap-2 text-gray-300">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-          <span>รอบฉายวันนี้ (<span id="todayDateLabel" class="text-white font-medium"></span>)</span>
-        </div>
-        <div class="font-semibold text-cyan-300">
-          ว่างรวม <span id="homeRemainingSeats" class="text-emerald-400 text-base font-bold">144</span>/144 ที่นั่ง
-        </div>
-      </div>
-
-      <!-- 4. เมนูหลัก 4 ปุ่มแบบ Grid 2x2 ขนาดใหญ่โค้งมนตามภาพอ้างอิงที่ 1 -->
-      <section class="grid grid-cols-2 gap-3.5 sm:gap-4 pt-1">
-        <!-- ปุ่ม 1: จองเข้าชม -->
-        <button type="button" onclick="openModal('bookingModal')"
-                class="group bg-[#1a1b26] hover:bg-[#14151e] rounded-[26px] p-5 sm:p-6 min-h-[125px] sm:min-h-[140px] flex flex-col items-center justify-center gap-2.5 text-center border border-white/10 futuristic-border-hover shadow-deep transition-all duration-200 active:scale-95">
-          <div class="w-11 h-11 rounded-2xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center group-hover:scale-110 group-hover:bg-cyan-500/25 transition">
-            <i data-lucide="ticket-plus" class="w-6 h-6"></i>
-          </div>
-          <span class="text-lg sm:text-xl font-bold text-white tracking-wide">จองเข้าชม</span>
-        </button>
-
-        <!-- ปุ่ม 2: ดูรอบเข้าชม -->
-        <button type="button" onclick="openModal('scheduleModal')"
-                class="group bg-[#1a1b26] hover:bg-[#14151e] rounded-[26px] p-5 sm:p-6 min-h-[125px] sm:min-h-[140px] flex flex-col items-center justify-center gap-2.5 text-center border border-white/10 futuristic-border-hover shadow-deep transition-all duration-200 active:scale-95">
-          <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center group-hover:scale-110 group-hover:bg-emerald-500/25 transition">
-            <i data-lucide="clock" class="w-6 h-6"></i>
-          </div>
-          <span class="text-lg sm:text-xl font-bold text-white tracking-wide">ดูรอบเข้าชม</span>
-        </button>
-
-        <!-- ปุ่ม 3: บัตรเข้าชมของฉัน -->
-        <button type="button" onclick="openModal('ticketsModal')"
-                class="relative group bg-[#1a1b26] hover:bg-[#14151e] rounded-[26px] p-5 sm:p-6 min-h-[125px] sm:min-h-[140px] flex flex-col items-center justify-center gap-2.5 text-center border border-white/10 futuristic-border-hover shadow-deep transition-all duration-200 active:scale-95">
-          <span id="myTicketCountBadge" class="hidden absolute top-3.5 right-3.5 px-2 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-xs font-extrabold shadow">
-            0
-          </span>
-          <div class="w-11 h-11 rounded-2xl bg-sky-500/15 text-sky-300 flex items-center justify-center group-hover:scale-110 group-hover:bg-sky-500/25 transition">
-            <i data-lucide="qr-code" class="w-6 h-6"></i>
-          </div>
-          <span class="text-lg sm:text-xl font-bold text-white tracking-wide leading-snug">บัตรเข้าชม<br/>ของฉัน</span>
-        </button>
-
-        <!-- ปุ่ม 4: กติกาและข้อจำกัด -->
-        <button type="button" onclick="openModal('rulesModal')"
-                class="group bg-[#1a1b26] hover:bg-[#14151e] rounded-[26px] p-5 sm:p-6 min-h-[125px] sm:min-h-[140px] flex flex-col items-center justify-center gap-2.5 text-center border border-white/10 futuristic-border-hover shadow-deep transition-all duration-200 active:scale-95">
-          <div class="w-11 h-11 rounded-2xl bg-amber-500/15 text-amber-300 flex items-center justify-center group-hover:scale-110 group-hover:bg-amber-500/25 transition">
-            <i data-lucide="shield-alert" class="w-6 h-6"></i>
-          </div>
-          <span class="text-lg sm:text-xl font-bold text-white tracking-wide leading-snug">กติกาและ<br/>ข้อจำกัด</span>
-        </button>
-      </section>
-    </main>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 1: จองเข้าชม (BOOKING MODAL)                                     -->
-  <!-- ===================================================================== -->
-  <div id="bookingModal" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#2b2d3c] w-full max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl border border-cyan-400/30 shadow-2xl flex flex-col overflow-hidden">
-      <!-- Header Modal -->
-      <div class="bg-[#1a1b26] px-5 py-4 flex items-center justify-between border-b border-white/10">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
-            <i data-lucide="ticket-plus" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white leading-tight">ระบบจองเข้าชมนิทรรศการ</h2>
-            <p class="text-xs text-cyan-300">เกษตรอนาคต พิพิธภัณฑ์ในหลวงรักเรา ชั้น 2</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeModal('bookingModal')" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-gray-300">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <!-- Form เนื้อหา -->
-      <form id="bookingForm" onsubmit="submitBooking(event)" class="p-5 overflow-y-auto space-y-4 flex-1">
-        <!-- 1. วันที่ต้องการเข้าชม -->
-        <div>
-          <label class="block text-sm font-medium text-cyan-200 mb-1.5">
-            วันที่ต้องการเข้าชม <span class="text-rose-400">*</span>
-          </label>
-          <input type="date" id="bookingDate" required onchange="renderBookingRounds()"
-                 class="w-full bg-[#1a1b26] text-white rounded-2xl px-4 py-3 border border-white/15 focus:border-cyan-400 focus:outline-none text-sm" />
-        </div>
-
-        <!-- 2. เลือกรอบเวลาที่ต้องการเข้าชม -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-sm font-medium text-cyan-200">
-              เลือกรอบเวลาที่ต้องการเข้าชม <span class="text-rose-400">*</span>
-            </label>
-            <span class="text-xs text-gray-300">จำกัดรอบละ 12 ท่าน</span>
-          </div>
-          <div id="bookingRoundsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <!-- สร้างปุ่มรอบเวลา 12 รอบผ่าน JS -->
-          </div>
-          <input type="hidden" id="selectedRoundId" required />
-        </div>
-
-        <!-- 3. ช่องทางติดต่อ -->
-        <div>
-          <label class="block text-sm font-medium text-cyan-200 mb-1.5">
-            ช่องทางติดต่อ (เบอร์โทรศัพท์ / Line ID) <span class="text-rose-400">*</span>
-          </label>
-          <input type="text" id="bookingContact" required placeholder="เช่น 081-234-5678 หรือ Line: @somchai"
-                 class="w-full bg-[#1a1b26] text-white rounded-2xl px-4 py-3 border border-white/15 focus:border-cyan-400 focus:outline-none text-sm placeholder-gray-500" />
-        </div>
-
-        <!-- 4. รายชื่อผู้เข้าชม (1 คน / 1 บัตรเข้าชม และกดเพิ่มท่านอื่นได้) -->
-        <div class="space-y-3 pt-1">
-          <div class="flex items-center justify-between">
-            <label class="text-sm font-semibold text-emerald-300">
-              ข้อมูลผู้เข้าชม (1 คน / 1 บัตรเข้าชม)
-            </label>
-            <button type="button" onclick="addVisitorRow()"
-                    class="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 px-3 py-1.5 rounded-xl transition">
-              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-              <span>+ เพิ่มผู้เข้าชมท่านอื่น</span>
-            </button>
-          </div>
-
-          <div id="visitorsList" class="space-y-2.5">
-            <!-- แถวผู้เข้าชมจะถูกสร้างโดย JS -->
-          </div>
-        </div>
-
-        <!-- ข้อความเตือนสั้นๆ -->
-        <div class="bg-amber-500/10 border border-amber-400/30 rounded-2xl p-3 text-xs text-amber-200 flex items-start gap-2">
-          <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-amber-400"></i>
-          <span>ผู้เข้าชมต้องมีส่วนสูงไม่น้อยกว่า 100 ซม. และโปรดยืนยันตัวตนหน้าโรงภาพยนตร์ภายใน 20 นาทีก่อนรอบฉาย</span>
-        </div>
-
-        <!-- ปุ่มยืนยันการจอง -->
-        <div class="pt-2 flex gap-3">
-          <button type="button" onclick="closeModal('bookingModal')"
-                  class="w-1/3 bg-[#1a1b26] hover:bg-[#13141c] text-gray-300 font-semibold py-3.5 rounded-2xl border border-white/10 transition">
-            ยกเลิก
-          </button>
-          <button type="submit"
-                  class="w-2/3 bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold py-3.5 rounded-2xl shadow-neon-cyan transition active:scale-95">
-            ยืนยันการจองบัตรเข้าชม
-          </button>
-        </div>
-      </form>
     </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- MODAL 2: ดูรอบเข้าชม (SCHEDULE & SEAT AVAILABILITY)                    -->
-  <!-- ===================================================================== -->
-  <div id="scheduleModal" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#2b2d3c] w-full max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl border border-emerald-400/30 shadow-2xl flex flex-col overflow-hidden">
-      <div class="bg-[#1a1b26] px-5 py-4 flex items-center justify-between border-b border-white/10">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
-            <i data-lucide="clock" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">ตารางรอบเข้าชม & ที่นั่งว่าง</h2>
-            <p class="text-xs text-emerald-300">จำกัดรอบละไม่เกิน 12 ท่าน (ทั้งหมด 12 รอบ/วัน)</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeModal('scheduleModal')" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-gray-300">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+    <div class="header-actions">
+      <button class="btn-admin" onclick="openAdminLogin()">แอดมิน</button>
+      <div class="bell-btn" id="msgBellBtn" onclick="openInboxModal()" style="display:none;" title="ข้อความจากแอดมิน">
+        <i class="fa-solid fa-bell"></i>
+        <span class="bell-badge" id="msgCountBadge">1</span>
       </div>
+    </div>
+  </header>
 
-      <div class="p-5 overflow-y-auto space-y-4 flex-1">
-        <!-- เลือกวันที่ดูรอบ -->
-        <div class="flex items-center justify-between gap-3 bg-[#1a1b26] p-3 rounded-2xl border border-white/10">
-          <label for="scheduleDate" class="text-sm font-medium text-gray-200 shrink-0">เลือกวันที่:</label>
-          <input type="date" id="scheduleDate" onchange="renderScheduleView()"
-                 class="bg-[#2b2d3c] text-white rounded-xl px-3 py-1.5 border border-white/15 text-sm focus:border-emerald-400 focus:outline-none" />
+  <!-- HOME VIEW -->
+  <main id="view-home" class="view-section active">
+    <div class="zone-desc">
+      จองเข้าชมนิทรรศการเกษตรอนาคต พิพิธภัณฑ์ในหลวงรักเรา ชั้น 2 จำกัดรอบละไม่เกิน 12 ท่าน จอง 1 คน / 1 บัตรเข้าชม หากจองให้ท่านอื่นสามารถกดจองเพิ่มและระบุชื่อ-อายุของผู้เข้าชมแต่ละท่านได้ และโปรดอ่านกติกาสำคัญก่อนเข้าชม
+    </div>
+
+    <div class="hero-banner">
+      <img src="https://i.postimg.cc/nVsjt55M/son-kes_tr-xnakht-thekh-no-loy-s-w-nphr-ngn.png " onerror="this.src='https://i.postimg.cc/nVsjt55M/son-kes_tr-xnakht-thekh-no-loy-s-w-nphr-ngn.png " alt="โซนเกษตรอนาคต" id="zoneImg">
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-card" onclick="showView('book')">
+        <i class="fa-solid fa-ticket"></i>
+        <span>จองเข้าชม</span>
+      </div>
+      <div class="menu-card" onclick="showView('schedule')">
+        <i class="fa-regular fa-clock"></i>
+        <span>ดูรอบเข้าชม</span>
+      </div>
+      <div class="menu-card" onclick="showView('tickets')">
+        <i class="fa-solid fa-qrcode"></i>
+        <span>บัตรของฉัน</span>
+      </div>
+      <div class="menu-card" onclick="showView('rules')">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>กติกาและ<br>ข้อจำกัด</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- BOOKING VIEW -->
+  <section id="view-book" class="view-section">
+    <div class="sub-header">
+      <button class="btn-back" onclick="showView('home')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h2>จองเข้าชมนิทรรศการเกษตรอนาคต</h2>
+    </div>
+
+    <p style="font-size:0.82rem; color:var(--accent-cyan); margin-bottom:12px;">
+      พิพิธภัณฑ์ในหลวงรักเรา ชั้น 2 (จำกัดรอบละไม่เกิน 12 ท่าน)
+    </p>
+
+    <div class="form-group">
+      <label>วันที่ต้องการเข้าชม *</label>
+      <input type="date" id="bookDate" class="form-control" onchange="renderBookingRounds()">
+    </div>
+
+    <div class="form-group">
+      <label>เลือกรอบเวลาที่ต้องการเข้าชม *</label>
+      <div class="rounds-grid" id="bookingRoundsGrid"></div>
+    </div>
+
+    <div class="form-group">
+      <label>ช่องทางติดต่อ (เบอร์โทรศัพท์ / Line ID) *</label>
+      <input type="text" id="bookContact" class="form-control" placeholder="เช่น 0812345678">
+    </div>
+
+    <div id="visitorsContainer">
+      <!-- Visitor 1 -->
+      <div class="visitor-card" data-index="1">
+        <div class="visitor-card-header">
+          <span>ผู้เข้าชมคนที่ 1 (1 คน / 1 บัตรเข้าชม)</span>
         </div>
-
-        <!-- การ์ดสรุปจำนวนที่นั่งที่เหลืออยู่ทั้งหมด -->
-        <div class="bg-gradient-to-r from-[#1a1b26] to-[#162736] p-4 rounded-2xl border border-cyan-400/30 flex items-center justify-between">
-          <div>
-            <p class="text-xs text-cyan-200">สรุปจำนวนที่นั่งว่างคงเหลือทั้งหมด</p>
-            <p class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
-              <span id="totalRemainingSeats" class="text-emerald-400">144</span>
-              <span class="text-sm font-normal text-gray-400">/ 144 ที่นั่ง</span>
-            </p>
-          </div>
-          <div class="text-right">
-            <p class="text-xs text-gray-400">จองแล้วทั้งหมด</p>
-            <p class="text-lg font-bold text-cyan-300"><span id="totalBookedSeats">0</span> ท่าน</p>
-          </div>
-        </div>
-
-        <!-- รายการทั้ง 12 รอบเวลา -->
-        <div id="scheduleRoundsList" class="space-y-2.5">
-          <!-- แสดงรายการรอบเวลาผ่าน JS -->
+        <div class="visitor-row">
+          <input type="text" class="form-control v-name" placeholder="ชื่อ - นามสกุล *">
+          <input type="number" class="form-control v-age" placeholder="อายุ (ปี) *" min="1" max="120">
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 3: บัตรเข้าชมของฉัน (MY E-TICKETS)                              -->
-  <!-- ===================================================================== -->
-  <div id="ticketsModal" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#2b2d3c] w-full max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl border border-sky-400/30 shadow-2xl flex flex-col overflow-hidden">
-      <div class="bg-[#1a1b26] px-5 py-4 flex items-center justify-between border-b border-white/10">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center">
-            <i data-lucide="qr-code" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">บัตรเข้าชมของฉัน (E-Ticket)</h2>
-            <p class="text-xs text-sky-300">แสดงบัตรรายบุคคลต่อเจ้าหน้าที่ก่อนเข้าชม</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeModal('ticketsModal')" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-gray-300">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
+    <button type="button" class="btn-add-visitor" onclick="addVisitorField()">
+      <i class="fa-solid fa-user-plus"></i> กดจองเพิ่มให้ท่านอื่น (ระบุชื่อ-อายุ)
+    </button>
 
-      <div class="p-5 overflow-y-auto space-y-4 flex-1">
-        <!-- แถบแจ้งเตือนสำคัญ -->
-        <div class="bg-amber-500/15 border border-amber-400/50 rounded-2xl p-3.5 flex items-center gap-3">
-          <i data-lucide="alert-circle" class="w-6 h-6 text-amber-400 shrink-0"></i>
-          <p class="text-xs sm:text-sm font-semibold text-amber-200 leading-snug">
-            โปรดยืนยันเข้าชมต่อเจ้าหน้าที่หน้าโรงภาพยนตร์ ภายใน 20 นาที ก่อนรอบเวลา
-          </p>
-        </div>
-
-        <!-- รายการ E-Ticket -->
-        <div id="myTicketsContainer" class="space-y-4">
-          <!-- แสดง E-Ticket ผ่าน JS -->
-        </div>
+    <div class="warning-box">
+      <i class="fa-solid fa-circle-exclamation" style="font-size:1.2rem; color:var(--warning); margin-top:2px;"></i>
+      <div>
+        <strong>ข้อควรระวังก่อนยืนยัน:</strong><br>
+        เข้าชมต้องมีส่วนสูงไม่น้อยกว่า 100 ซม. ห้ามผู้มีอาการเมารถ และโปรดยืนยันตัวตนหน้าโรงภาพยนตร์ภายใน 15 นาทีก่อนรอบฉาย
       </div>
     </div>
-  </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 4: กติกาและข้อจำกัด (RULES & RESTRICTIONS)                      -->
-  <!-- ===================================================================== -->
-  <div id="rulesModal" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#2b2d3c] w-full max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl border border-amber-400/30 shadow-2xl flex flex-col overflow-hidden">
-      <div class="bg-[#1a1b26] px-5 py-4 flex items-center justify-between border-b border-white/10">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center">
-            <i data-lucide="shield-alert" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">กติกาและข้อจำกัด</h2>
-            <p class="text-xs text-amber-300">FLYING CINEMA เกษตรอนาคต</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeModal('rulesModal')" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-gray-300">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+    <button type="button" class="btn-primary" onclick="submitBooking()">ยืนยันการจองเข้าชม</button>
+  </section>
+
+  <!-- SCHEDULE VIEW -->
+  <section id="view-schedule" class="view-section">
+    <div class="sub-header">
+      <button class="btn-back" onclick="showView('home')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h2>ดูรอบเข้าชมและที่นั่งว่าง</h2>
+    </div>
+
+    <div class="form-group">
+      <label>เลือกวันที่ตรวจสอบรอบ</label>
+      <input type="date" id="scheduleDate" class="form-control" onchange="renderScheduleView()">
+    </div>
+
+    <div class="summary-banner">
+      <div style="font-size:0.85rem; color:var(--text-muted);">สรุปจำนวนที่นั่งที่เหลืออยู่ทั้งหมดของวันนี้</div>
+      <div class="big-num" id="totalRemainingSeats">144 / 144</div>
+      <div style="font-size:0.78rem; color:var(--accent-cyan);">ที่นั่งว่าง (จากทั้งหมด 12 รอบ รอบละ 12 ท่าน)</div>
+    </div>
+
+    <div class="rounds-grid" id="scheduleRoundsGrid"></div>
+  </section>
+
+  <!-- MY TICKETS VIEW -->
+  <section id="view-tickets" class="view-section">
+    <div class="sub-header">
+      <button class="btn-back" onclick="showView('home')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h2>บัตรเข้าชมของฉัน (E-Ticket)</h2>
+    </div>
+
+    <div class="form-group" style="display:flex; gap:8px;">
+      <input type="text" id="searchContactInput" class="form-control" placeholder="กรอกเบอร์โทร/ช่องทางติดต่อเพื่อค้นหาบัตร">
+      <button class="btn-primary" style="width:auto; padding:0 16px;" onclick="searchMyTickets()">ค้นหา</button>
+    </div>
+
+    <div id="myTicketsContainer"></div>
+  </section>
+
+  <!-- RULES VIEW -->
+  <section id="view-rules" class="view-section">
+    <div class="sub-header">
+      <button class="btn-back" onclick="showView('home')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h2>กติกาและข้อจำกัด</h2>
+    </div>
+
+    <div class="rules-content">
+      <h3 style="margin-top:0; font-size:1.1rem; color:var(--accent-green);">FLYING CINEMA เกษตรอนาคต</h3>
+      <p>เปิดประสบการณ์บินเหนือท้องฟ้า สู่ เกษตรอนาคต สัมผัสประสบการณ์เสมือนจริงบนโดรนอากาศยาน ภาพยนตร์ประกอบเอฟเฟคพิเศษ ลม ละออง ควัน แสง เสียง ความยาว 8 นาที</p>
+
+      <h3>เตรียมตัวให้พร้อม....ก่อนเข้าใช้บริการ</h3>
+      <ul>
+        <li>ผู้เข้าชมต้องมีส่วนสูง <strong>ไม่น้อยกว่า 100 ซม.</strong></li>
+        <li>เด็กเล็กต้องอยู่ภายใต้การดูแลของผู้ปกครอง</li>
+        <li>จำกัดผู้เข้าชม ไม่เกิน 4-5 ท่านต่อแถว ทั้งนี้ขึ้นอยู่กับขนาดรูปร่างของผู้เข้าชม</li>
+      </ul>
+
+      <h3 class="danger-title">ห้าม!</h3>
+      <ul>
+        <li>ผู้ที่มีอาการ <strong>เมารถ เมาเรือ หรือไวต่อการเคลื่อนไหว</strong> หรือ ผู้ที่มีโรคหัวใจ ปวดหลัง กระดูกสันหลัง ความดันโลหิตสูง หญิงตั้งครรภ์</li>
+        <li>ผู้ที่มีปัญหาสุขภาพเกี่ยวกับระบบทางเดินหายใจ เช่น หอบหืด หรือภูมิแพ้ อาจเกิดความระคายเคืองจากเอฟเฟคควันได้</li>
+        <li>ห้ามนำสิ่งของที่อาจจะหล่นได้เข้าไปด้านใน</li>
+      </ul>
+
+      <h3>ระหว่างการชมภาพยนตร์</h3>
+      <ul>
+        <li>กรุณานั่งประจำที่และคานล็อคนิรภัยรัดเรียบร้อยถูกต้องในลักษณะไม่สามารถลุกขึ้นยืนได้</li>
+        <li>ห้ามยื่นมือ แขน ศีรษะ หรืออวัยวะส่วนใดส่วนหนึ่งออกนอกตัวเครื่องเล่น</li>
+        <li>ปฏิบัติตามคำแนะนำของเจ้าหน้าที่อย่างเคร่งครัด</li>
+      </ul>
+
+      <h3>หากต้องการหยุดการชม</h3>
+      <ul>
+        <li>หากไม่สามารถนั่งชมต่อได้ หรือรู้สึกไม่สบายให้ยกมือทั้งสองข้างและไขว้เป็นรูปตัว <strong>“X”</strong></li>
+        <li>หากมีเหตุฉุกเฉิน เช่น ฟ้าผ่า, ไฟดับ หรือผู้โดยสารตื่นตระหนก เจ้าหน้าที่จะลดระดับการเคลื่อนไหวและหยุดเครื่องเล่น</li>
+      </ul>
+
+      <p style="margin-top:12px; color:var(--warning); font-weight:500; text-align:center;">
+        เพื่อความปลอดภัยของผู้เข้าชมทุกท่าน กรุณาปฏิบัติตามข้อกำหนดอย่างเคร่งครัด
+      </p>
+    </div>
+  </section>
+
+  <!-- ADMIN VIEW -->
+  <section id="view-admin" class="view-section">
+    <div class="sub-header">
+      <button class="btn-back" onclick="showView('home')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h2>ระบบจัดการแอดมิน</h2>
+    </div>
+
+    <div class="admin-stats">
+      <div class="stat-card">
+        <h4>ยอดจองทั้งหมด (วันนี้)</h4>
+        <p id="adminTotalBooked">0</p>
       </div>
-
-      <div class="p-5 overflow-y-auto space-y-4 text-sm leading-relaxed flex-1">
-        <!-- บทนำ -->
-        <div class="bg-gradient-to-br from-[#1a1b26] to-[#152836] p-4 rounded-2xl border border-cyan-400/30">
-          <h3 class="text-base sm:text-lg font-extrabold text-cyan-300 mb-1">
-            FLYING CINEMA เกษตรอนาคต
-          </h3>
-          <p class="text-gray-200 text-xs sm:text-sm">
-            เปิดประสบการณ์บินเหนือท้องฟ้า สู่ เกษตรอนาคต สัมผัสประสบการณ์เสมือนจริงบนโดรนอากาศยาน ภาพยนตร์ประกอบเอฟเฟคพิเศษ <span class="text-cyan-300 font-medium">ลม ละออง ควัน แสง เสียง ความยาว 8 นาที</span>
-          </p>
-        </div>
-
-        <!-- หมวด 1: เตรียมตัวให้พร้อม....ก่อนเข้าใช้บริการ -->
-        <div class="bg-[#1a1b26] p-4 rounded-2xl border border-emerald-400/30 space-y-2">
-          <h4 class="font-bold text-emerald-300 flex items-center gap-2 text-base">
-            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-            <span>เตรียมตัวให้พร้อม....ก่อนเข้าใช้บริการ</span>
-          </h4>
-          <ul class="list-disc list-inside space-y-1.5 text-gray-200 text-xs sm:text-sm pl-1">
-            <li>ผู้เข้าชมต้องมีส่วนสูง <span class="text-white font-semibold">ไม่น้อยกว่า 100 ซม.</span></li>
-            <li>เด็กเล็กต้องอยู่ภายใต้การดูแลของผู้ปกครอง</li>
-            <li>จำกัดผู้เข้าชม <span class="text-white font-semibold">ไม่เกิน 4-5 ท่านต่อแถว</span> ทั้งนี้ขึ้นอยู่กับขนาดรูปร่างของผู้เข้าชม</li>
-          </ul>
-        </div>
-
-        <!-- หมวด 2: ห้าม! -->
-        <div class="bg-rose-950/40 p-4 rounded-2xl border border-rose-500/50 space-y-2">
-          <h4 class="font-extrabold text-rose-400 flex items-center gap-2 text-base">
-            <i data-lucide="octagon-alert" class="w-5 h-5"></i>
-            <span>ห้าม!</span>
-          </h4>
-          <ul class="list-disc list-inside space-y-1.5 text-rose-100 text-xs sm:text-sm pl-1">
-            <li>ผู้ที่มีอาการ เมารถ เมาเรือ หรือไวต่อการเคลื่อนไหว หรือ ผู้ที่มีโรคหัวใจ ปวดหลัง กระดูกสันหลัง ความดันโลหิตสูง หญิงตั้งครรภ์</li>
-            <li>ผู้ที่มีปัญหาสุขภาพเกี่ยวกับระบบทางเดินหายใจ เช่น หอบหืด หรือภูมิแพ้ อาจเกิดความระคายเคืองจากเอฟเฟคควันได้</li>
-            <li>ห้ามนำสิ่งของที่อาจจะหล่นได้เข้าไปด้านใน</li>
-          </ul>
-        </div>
-
-        <!-- หมวด 3: ระหว่างการชมภาพยนตร์ -->
-        <div class="bg-[#1a1b26] p-4 rounded-2xl border border-cyan-400/30 space-y-2">
-          <h4 class="font-bold text-cyan-300 flex items-center gap-2 text-base">
-            <i data-lucide="seat" class="w-5 h-5"></i>
-            <span>ระหว่างการชมภาพยนตร์</span>
-          </h4>
-          <ul class="space-y-1.5 text-gray-200 text-xs sm:text-sm">
-            <li>- กรุณานั่งประจำที่และคานล็อคนิรภัยรัดเรียบร้อยถูกต้องในลักษณะไม่สามารถลุกขึ้นยืนได้</li>
-            <li>- ห้ามยื่นมือ แขน ศีรษะ หรืออวัยวะส่วนใดส่วนหนึ่งออกนอกตัวเครื่องเล่น</li>
-            <li>- ปฏิบัติตามคำแนะนำของเจ้าหน้าที่อย่างเคร่งครัด</li>
-          </ul>
-        </div>
-
-        <!-- หมวด 4: หากต้องการหยุดการชม -->
-        <div class="bg-amber-950/35 p-4 rounded-2xl border border-amber-400/40 space-y-2">
-          <h4 class="font-bold text-amber-300 flex items-center gap-2 text-base">
-            <i data-lucide="hand" class="w-5 h-5"></i>
-            <span>หากต้องการหยุดการชม</span>
-          </h4>
-          <ul class="list-disc list-inside space-y-1.5 text-amber-100 text-xs sm:text-sm pl-1">
-            <li>หากไม่สามารถนั่งชมต่อได้ หรือรู้สึกไม่สบายให้ยกมือทั้งสองข้างและไขว้เป็นรูปตัว <span class="font-extrabold text-white text-base">“X”</span></li>
-            <li>หากมีเหตุฉุกเฉิน เช่น ฟ้าผ่า, ไฟดับ หรือผู้โดยสารตื่นตระหนก เจ้าหน้าที่จะลดระดับการเคลื่อนไหวและหยุดเครื่องเล่น</li>
-          </ul>
-        </div>
-
-        <!-- ข้อความปิดท้าย -->
-        <div class="text-center bg-[#1a1b26] p-3.5 rounded-2xl border border-white/10 font-semibold text-cyan-300 text-xs sm:text-sm">
-          “เพื่อความปลอดภัยของผู้เข้าชมทุกท่าน กรุณาปฏิบัติตามข้อกำหนดอย่างเคร่งครัด”
-        </div>
+      <div class="stat-card">
+        <h4>เข้าชมจริง (สแกนแล้ว)</h4>
+        <p id="adminCheckedIn" style="color:var(--accent-cyan);">0</p>
       </div>
     </div>
-  </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 5: กล่องข้อความแจ้งเตือนจากแอดมิน (INBOX MODAL)                 -->
-  <!-- ===================================================================== -->
-  <div id="inboxModal" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#2b2d3c] w-full max-w-md max-h-[85vh] rounded-t-3xl sm:rounded-3xl border border-cyan-400/30 shadow-2xl flex flex-col overflow-hidden">
-      <div class="bg-[#1a1b26] px-5 py-4 flex items-center justify-between border-b border-white/10">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center">
-            <i data-lucide="mail" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h2 class="text-base font-bold text-white">ข้อความแจ้งเตือนจากแอดมิน</h2>
-            <p class="text-xs text-gray-400">ข้อความส่วนตัวถึงผู้จองเข้าชม</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeModal('inboxModal')" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-gray-300">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div id="inboxMessagesContainer" class="p-5 overflow-y-auto space-y-3 flex-1">
-        <!-- รายการข้อความส่วนตัวจากแอดมิน -->
+    <!-- QR Scanner / Check-in -->
+    <div class="visitor-card">
+      <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--accent-cyan);">
+        <i class="fa-solid fa-qrcode"></i> สแกน QR Code / ยืนยันเข้าชมจริง
+      </h3>
+      <div id="qr-reader" style="width:100%; margin-bottom:10px; border-radius:10px; overflow:hidden;"></div>
+      <button class="btn-add-visitor" onclick="startQRScanner()" style="margin-bottom:8px;">
+        <i class="fa-solid fa-camera"></i> เปิดกล้องสแกน QR Code
+      </button>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="manualTicketId" class="form-control" placeholder="หรือพิมพ์รหัสบัตร เช่น FC-123456">
+        <button class="btn-primary" style="width:auto; padding:0 14px;" onclick="adminCheckInTicket()">ยืนยัน</button>
       </div>
     </div>
+
+    <!-- Send Private Message to Visitor -->
+    <div class="visitor-card">
+      <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--warning);">
+        <i class="fa-solid fa-paper-plane"></i> ส่งข้อความแจ้งเตือนส่วนตัวหาผู้จอง
+      </h3>
+      <div class="form-group">
+        <input type="text" id="adminTargetContact" class="form-control" placeholder="ระบุเบอร์โทร / ช่องทางติดต่อผู้จอง">
+      </div>
+      <div class="form-group">
+        <textarea id="adminMsgText" class="form-control" rows="2" placeholder="พิมพ์ข้อความแจ้งเตือน เช่น รอบฉายใกล้เริ่มแล้ว กรุณามาหน้าโรงภาพยนตร์"></textarea>
+      </div>
+      <button class="btn-primary" style="background:var(--warning); color:#000;" onclick="adminSendMessage()">ส่งข้อความแจ้งเตือน</button>
+    </div>
+
+    <!-- Visitor List -->
+    <h3 style="font-size:0.95rem; margin:12px 0 8px;">รายชื่อผู้จองวันนี้</h3>
+    <div id="adminBookingList"></div>
+  </section>
+</div>
+
+<!-- Inbox Modal (Admin Messages) -->
+<div class="modal-overlay" id="inboxModal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="font-size:1.05rem; color:var(--accent-cyan);"><i class="fa-solid fa-envelope-open-text"></i> ข้อความจากแอดมิน</h3>
+      <button onclick="closeModal('inboxModal')" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">&times;</button>
+    </div>
+    <div id="inboxMessagesList"></div>
   </div>
+</div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 6: ระบบแอดมิน (ADMIN LOGIN & DASHBOARD)                         -->
-  <!-- ===================================================================== -->
-  <div id="adminModal" class="fixed inset-0 z-40 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#2b2d3c] w-full max-w-2xl max-h-[94vh] rounded-t-3xl sm:rounded-3xl border border-cyan-400/40 shadow-2xl flex flex-col overflow-hidden">
-      <!-- Header -->
-      <div class="bg-[#1a1b26] px-5 py-4 flex items-center justify-between border-b border-white/10">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
-            <i data-lucide="shield-check" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">ระบบจัดการสำหรับแอดมิน</h2>
-            <p class="text-xs text-cyan-300">นิทรรศการเกษตรอนาคต FLYING CINEMA</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="adminLogoutBtn" type="button" onclick="logoutAdmin()" class="hidden text-xs bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 px-3 py-1.5 rounded-xl border border-rose-400/30">
-            ออกจากระบบ
-          </button>
-          <button type="button" onclick="closeModal('adminModal')" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 flex items-center justify-center text-gray-300">
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- ส่วนที่ 1: หน้า Login แอดมิน -->
-      <div id="adminLoginSection" class="p-6 space-y-4">
-        <div class="bg-[#1a1b26] p-5 rounded-2xl border border-white/10 text-center space-y-3">
-          <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center mx-auto">
-            <i data-lucide="lock" class="w-6 h-6"></i>
-          </div>
-          <h3 class="text-base font-bold text-white">เข้าสู่ระบบเจ้าหน้าที่แอดมิน</h3>
-          <p class="text-xs text-gray-300">
-            กรุณากรอกรหัสผ่านเจ้าหน้าที่เพื่อดูสรุปยอด ส่งข้อความ และ Export ข้อมูล<br/>
-            <span class="text-cyan-300 font-semibold">(รหัสผ่านสำหรับทดสอบ: 1234)</span>
-          </p>
-          <form onsubmit="verifyAdminLogin(event)" class="max-w-xs mx-auto space-y-3 pt-1">
-            <input type="password" id="adminPasswordInput" placeholder="กรอกรหัสผ่าน (1234)" required
-                   class="w-full bg-[#2b2d3c] text-white text-center tracking-widest rounded-2xl px-4 py-3 border border-white/15 focus:border-cyan-400 focus:outline-none" />
-            <button type="submit"
-                    class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-3 rounded-2xl transition">
-              เข้าสู่ระบบแอดมิน
-            </button>
-          </form>
-        </div>
-      </div>
-
-      <!-- ส่วนที่ 2: แดชบอร์ดแอดมิน -->
-      <div id="adminDashboardSection" class="hidden p-5 overflow-y-auto space-y-5 flex-1">
-        <!-- ตัวกรองวันที่ + ปุ่ม Export Excel / Google Sheets -->
-        <div class="bg-[#1a1b26] p-4 rounded-2xl border border-white/10 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <label class="text-xs sm:text-sm text-gray-300">วันที่ตรวจสอบ:</label>
-              <input type="date" id="adminFilterDate" onchange="renderAdminDashboard()"
-                     class="bg-[#2b2d3c] text-white rounded-xl px-3 py-1.5 border border-white/15 text-xs sm:text-sm focus:border-cyan-400 focus:outline-none" />
-            </div>
-            <span class="text-xs text-emerald-300 font-semibold">
-              รวมผู้จองวันนี้: <span id="adminTotalDayCount" class="text-base font-bold">0</span> / 144 ท่าน
-            </span>
-          </div>
-
-          <!-- ปุ่ม Export ไฟล์สรุปจำนวนคน -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-            <button type="button" onclick="exportToExcel()"
-                    class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm py-2.5 px-3 rounded-xl transition shadow">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-              <span>Export เป็น Excel (.xlsx)</span>
-            </button>
-            <button type="button" onclick="exportToGoogleSheetsCSV()"
-                    class="flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs sm:text-sm py-2.5 px-3 rounded-xl transition shadow">
-              <i data-lucide="sheet" class="w-4 h-4"></i>
-              <span>Export สำหรับ Google Sheets (.csv)</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- ระบบส่งข้อความส่วนตัวหาผู้จอง -->
-        <div class="bg-[#1a1b26] p-4 rounded-2xl border border-cyan-400/30 space-y-3">
-          <h3 class="text-sm font-bold text-cyan-300 flex items-center gap-2">
-            <i data-lucide="send" class="w-4 h-4"></i>
-            <span>ส่งข้อความส่วนตัวหาผู้จอง (แจ้งเตือนเข้ากล่องข้อความหน้าหลัก)</span>
-          </h3>
-          <form onsubmit="sendAdminMessage(event)" class="space-y-2.5">
-            <div>
-              <label class="block text-xs text-gray-300 mb-1">เลือกผู้รับ (รายชื่อผู้จอง / รหัสบัตร / ช่องทางติดต่อ):</label>
-              <select id="adminMessageRecipient" required
-                      class="w-full bg-[#2b2d3c] text-white rounded-xl px-3 py-2.5 border border-white/15 text-xs sm:text-sm focus:border-cyan-400 focus:outline-none">
-                <!-- เติมตัวเลือกผู้จองผ่าน JS -->
-              </select>
-            </div>
-            <div>
-              <textarea id="adminMessageText" rows="2" required placeholder="พิมพ์ข้อความแจ้งเตือนส่วนตัวถึงผู้จอง เช่น กรุณามาถึงหน้าโรงภาพยนตร์ก่อนเวลา 20 นาที..."
-                        class="w-full bg-[#2b2d3c] text-white rounded-xl px-3 py-2 border border-white/15 text-xs sm:text-sm focus:border-cyan-400 focus:outline-none placeholder-gray-500"></textarea>
-            </div>
-            <button type="submit"
-                    class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs sm:text-sm py-2.5 rounded-xl transition">
-              ส่งข้อความแจ้งเตือนส่วนตัว
-            </button>
-          </form>
-        </div>
-
-        <!-- ตารางสรุปจำนวนคนแยกตามรอบเวลา (ทั้ง 12 รอบ) -->
-        <div class="bg-[#1a1b26] p-4 rounded-2xl border border-white/10 space-y-2.5">
-          <h3 class="text-sm font-bold text-white">สรุปจำนวนผู้เข้าชมแยกตามรอบเวลา (12 รอบ)</h3>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs sm:text-sm border-collapse">
-              <thead>
-                <tr class="border-b border-white/15 text-cyan-300">
-                  <th class="py-2 px-2">รอบที่</th>
-                  <th class="py-2 px-2">เวลา</th>
-                  <th class="py-2 px-2 text-center">จองแล้ว</th>
-                  <th class="py-2 px-2 text-center">คงเหลือ</th>
-                  <th class="py-2 px-2 text-right">สถานะ</th>
-                </tr>
-              </thead>
-              <tbody id="adminRoundSummaryBody" class="divide-y divide-white/10">
-                <!-- เติมข้อมูลผ่าน JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- รายชื่อผู้จองทั้งหมดของวันที่เลือก -->
-        <div class="bg-[#1a1b26] p-4 rounded-2xl border border-white/10 space-y-2.5">
-          <h3 class="text-sm font-bold text-white">รายชื่อผู้จองทั้งหมด (จัดการ / ยกเลิกรายการ)</h3>
-          <div id="adminBookingsList" class="space-y-2">
-            <!-- เติมรายการผู้จองผ่าน JS -->
-          </div>
-        </div>
-      </div>
+<!-- Admin Login Modal -->
+<div class="modal-overlay" id="adminLoginModal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:12px;">เข้าสู่ระบบแอดมิน</h3>
+    <input type="password" id="adminPinInput" class="form-control" placeholder="กรอกรหัสผ่านแอดมิน (รหัสเริ่มต้น: 1234)" style="margin-bottom:12px;">
+    <div style="display:flex; gap:8px;">
+      <button class="btn-primary" onclick="verifyAdmin()">เข้าสู่ระบบ</button>
+      <button class="btn-admin" onclick="closeModal('adminLoginModal')">ยกเลิก</button>
     </div>
   </div>
+</div>
 
-  <!-- ===================================================================== -->
-  <!-- CUSTOM CONFIRM & TOAST MESSAGE BOX (ไม่ใช้ alert() / confirm())        -->
-  <!-- ===================================================================== -->
-  <div id="confirmDialog" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-[#1a1b26] w-full max-w-sm rounded-3xl p-5 border border-white/20 shadow-2xl space-y-4 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
-        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-      </div>
-      <h3 id="confirmTitle" class="text-base font-bold text-white">ยืนยันการทำรายการ</h3>
-      <p id="confirmMessage" class="text-xs sm:text-sm text-gray-300"></p>
-      <div class="flex gap-3 pt-1">
-        <button type="button" onclick="closeConfirmDialog()"
-                class="w-1/2 bg-[#2b2d3c] hover:bg-white/10 text-gray-200 font-semibold py-2.5 rounded-2xl transition">
-          ปิด
-        </button>
-        <button type="button" id="confirmProceedBtn"
-                class="w-1/2 bg-rose-500 hover:bg-rose-400 text-white font-bold py-2.5 rounded-2xl transition">
-          ยืนยัน
-        </button>
-      </div>
-    </div>
-  </div>
+<!-- Loader -->
+<div class="loader-overlay" id="loader">
+  <div class="spinner"></div>
+  <div id="loaderText">กำลังซิงค์ข้อมูล...</div>
+</div>
 
-  <!-- Toast แจ้งเตือนมุมบน -->
-  <div id="toastNotification" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[92%] bg-[#1a1b26] text-white px-4 py-3 rounded-2xl shadow-2xl border border-cyan-400/50 flex items-center gap-3 transition-all">
-    <i id="toastIcon" data-lucide="check-circle" class="w-5 h-5 text-emerald-400 shrink-0"></i>
-    <span id="toastText" class="text-xs sm:text-sm font-medium"></span>
-  </div>
+<script>
+  // ==========================================
+  // ใส่ URL ของ Google Apps Script Web App ที่นี่
+  // ==========================================
+  const GAS_URL = " https://script.google.com/macros/s/AKfycbw0nicKXd5mltM-Y94JfQMoCClugc37ydTQ7V461ZrF-JMuuxnLXsmOznx7w-BwkGxQ/exec"; 
+  const ADMIN_PIN = "1234"; // รหัสผ่านแอดมิน
+  const MAX_SEATS_PER_ROUND = 12;
 
-  <!-- ===================================================================== -->
-  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
-  <!-- ===================================================================== -->
-  <script>
-    // กำหนดค่าคงที่ของระบบ
-    const MAX_SEATS_PER_ROUND = 12;
-    const ROUNDS_DATA = [
-      { id: 1, name: 'รอบที่ 1', time: '09.00 น.' },
-      { id: 2, name: 'รอบที่ 2', time: '09.30 น.' },
-      { id: 3, name: 'รอบที่ 3', time: '10.00 น.' },
-      { id: 4, name: 'รอบที่ 4', time: '10.30 น.' },
-      { id: 5, name: 'รอบที่ 5', time: '11.00 น.' },
-      { id: 6, name: 'รอบที่ 6', time: '11.30 น.' },
-      { id: 7, name: 'รอบที่ 7', time: '13.00 น.' },
-      { id: 8, name: 'รอบที่ 8', time: '13.30 น.' },
-      { id: 9, name: 'รอบที่ 9', time: '14.00 น.' },
-      { id: 10, name: 'รอบที่ 10', time: '14.30 น.' },
-      { id: 11, name: 'รอบที่ 11', time: '15.00 น.' },
-      { id: 12, name: 'รอบที่ 12', time: '15.30 น.' }
-    ];
+  const ROUNDS = [
+    "รอบที่ 1 เวลา 09.00 น.",
+    "รอบที่ 2 เวลา 09.30 น.",
+    "รอบที่ 3 เวลา 10.00 น.",
+    "รอบที่ 4 เวลา 10.30 น.",
+    "รอบที่ 5 เวลา 11.00 น.",
+    "รอบที่ 6 เวลา 11.30 น.",
+    "รอบที่ 7 เวลา 13.00 น.",
+    "รอบที่ 8 เวลา 13.30 น.",
+    "รอบที่ 9 เวลา 14.00 น.",
+    "รอบที่ 10 เวลา 14.30 น.",
+    "รอบที่ 11 เวลา 15.00 น.",
+    "รอบที่ 12 เวลา 15.30 น."
+  ];
 
-    const STORAGE_KEYS = {
-      BOOKINGS: 'future_agri_bookings_v1',
-      MESSAGES: 'future_agri_messages_v1',
-      MASCOT: 'future_agri_mascot_img_v1',
-      BANNER: 'future_agri_banner_img_v1'
-    };
+  let allBookings = [];
+  let allMessages = [];
+  let selectedRound = "";
+  let html5QrcodeScanner = null;
 
-    let isAdminLoggedIn = false;
-    let confirmCallback = null;
+  // Set default dates to today
+  const todayStr = new Date().toISOString().split('T')[0];
+  document.getElementById('bookDate').value = todayStr;
+  document.getElementById('scheduleDate').value = todayStr;
 
-    // ฟังก์ชันคืนค่าวันที่ปัจจุบันรูปแบบ YYYY-MM-DD (ตามเวลาท้องถิ่น)
-    function getTodayISO() {
-      const now = new Date();
-      const offset = now.getTimezoneOffset() * 60000;
-      return new Date(now.getTime() - offset).toISOString().split('T')[0];
+  // Initialize
+  window.onload = async () => {
+    // หมายเหตุ: หากลิงก์ postimg เป็นหน้าเว็บ ให้ดึงรูปตรงหรือใช้ fallback
+    await fetchAllData();
+    checkUserMessages();
+    renderBookingRounds();
+  };
+
+  function showLoader(show, text = "กำลังเชื่อมต่อข้อมูล...") {
+    document.getElementById('loaderText').innerText = text;
+    document.getElementById('loader').style.display = show ? 'flex' : 'none';
+  }
+
+  function showView(viewName) {
+    document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+    document.getElementById('view-' + viewName).classList.add('active');
+    
+    if (viewName === 'book') renderBookingRounds();
+    if (viewName === 'schedule') renderScheduleView();
+    if (viewName === 'tickets') renderMyTickets();
+    if (viewName === 'admin') renderAdminDashboard();
+  }
+
+  // Fetch data from Google Sheets (or LocalStorage fallback for testing)
+  async function fetchAllData() {
+    if (GAS_URL === " https://script.google.com/macros/s/AKfycbw0nicKXd5mltM-Y94JfQMoCClugc37ydTQ7V461ZrF-JMuuxnLXsmOznx7w-BwkGxQ/exec" || !GAS_URL) {
+      allBookings = JSON.parse(localStorage.getItem('demo_bookings') || '[]');
+      allMessages = JSON.parse(localStorage.getItem('demo_messages') || '[]');
+      return;
     }
 
-    // แปลงวันที่เป็นภาษาไทยสวยๆ
-    function formatThaiDate(isoDate) {
-      if (!isoDate) return '-';
-      const [y, m, d] = isoDate.split('-').map(Number);
-      const thaiMonths = [
-        'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
-        'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
-      ];
-      return `${d} ${thaiMonths[m - 1]} ${y + 543}`;
-    }
-
-    // โหลดข้อมูลการจองจาก LocalStorage
-    function getBookings() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKINGS)) || [];
-      } catch (e) {
-        return [];
+    try {
+      showLoader(true, "กำลังอัปเดตที่นั่งล่าสุด...");
+      const res = await fetch(`${GAS_URL}?action=getData`);
+      const data = await res.json();
+      if (data.status === "success") {
+        allBookings = data.bookings;
+        allMessages = data.messages;
       }
+    } catch (err) {
+      console.error("Fetch error:", err);
+    } finally {
+      showLoader(false);
     }
+  }
 
-    function saveBookings(bookings) {
-      localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(bookings));
-      updateHomeSummary();
-    }
+  function getRemainingSeats(date, round) {
+    const booked = allBookings.filter(b => b.date === date && b.round === round && b.status === "CONFIRMED").length;
+    return Math.max(0, MAX_SEATS_PER_ROUND - booked);
+  }
 
-    // โหลดข้อความจากแอดมิน
-    function getAdminMessages() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.MESSAGES)) || [];
-      } catch (e) {
-        return [];
-      }
-    }
+  // Render rounds in Booking page
+  function renderBookingRounds() {
+    const date = document.getElementById('bookDate').value;
+    const grid = document.getElementById('bookingRoundsGrid');
+    grid.innerHTML = "";
 
-    function saveAdminMessages(messages) {
-      localStorage.setItem(STORAGE_KEYS.MESSAGES, JSON.stringify(messages));
-      updateInboxBadge();
-    }
+    ROUNDS.forEach(round => {
+      const rem = getRemainingSeats(date, round);
+      const isFull = rem === 0;
+      const isSelected = selectedRound === round && !isFull;
 
-    // นับจำนวนที่นั่งที่ถูกจองแล้วในวันที่และรอบที่ระบุ
-    function getBookedCount(dateStr, roundId) {
-      const bookings = getBookings();
-      return bookings.filter(b => b.date === dateStr && Number(b.roundId) === Number(roundId)).length;
-    }
+      let badgeClass = "";
+      if (isFull) badgeClass = "full";
+      else if (rem <= 4) badgeClass = "low";
 
-    // อัปเดตตัวเลขสรุปบนหน้าหลัก
-    function updateHomeSummary() {
-      const today = getTodayISO();
-      document.getElementById('todayDateLabel').textContent = formatThaiDate(today);
-
-      const bookings = getBookings();
-      const todayBooked = bookings.filter(b => b.date === today).length;
-      const totalCapacity = ROUNDS_DATA.length * MAX_SEATS_PER_ROUND; // 144
-      const remaining = Math.max(0, totalCapacity - todayBooked);
-
-      document.getElementById('homeRemainingSeats').textContent = remaining;
-
-      // อัปเดตตัวเลขบัตรของฉัน
-      const ticketBadge = document.getElementById('myTicketCountBadge');
-      if (bookings.length > 0) {
-        ticketBadge.textContent = bookings.length;
-        ticketBadge.classList.remove('hidden');
-      } else {
-        ticketBadge.classList.add('hidden');
-      }
-    }
-
-    // ==================== จัดการอัปโหลดรูปมาสคอต และ ภาพโซน ====================
-    function handleImageUpload(event, type) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const dataUrl = e.target.result;
-        try {
-          if (type === 'mascot') {
-            localStorage.setItem(STORAGE_KEYS.MASCOT, dataUrl);
-            applyCustomImages();
-            showToast('อัปเดตไอคอนมาสคอตเรียบร้อยแล้ว', 'success');
-          } else if (type === 'banner') {
-            localStorage.setItem(STORAGE_KEYS.BANNER, dataUrl);
-            applyCustomImages();
-            showToast('อัปเดตภาพตัวอย่างโซนนิทรรศการเรียบร้อยแล้ว', 'success');
-          }
-        } catch (err) {
-          showToast('ไฟล์รูปภาพมีขนาดใหญ่เกินไป กรุณาเลือกไฟล์ที่เล็กลง', 'error');
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function applyCustomImages() {
-      const savedMascot = localStorage.getItem(STORAGE_KEYS.MASCOT);
-      if (savedMascot) {
-        document.getElementById('defaultMascotSvg').classList.add('hidden');
-        const img = document.getElementById('customMascotImg');
-        img.src = savedMascot;
-        img.classList.remove('hidden');
-      }
-
-      const savedBanner = localStorage.getItem(STORAGE_KEYS.BANNER);
-      if (savedBanner) {
-        document.getElementById('defaultBannerGraphic').classList.add('hidden');
-        const img = document.getElementById('customBannerImg');
-        img.src = savedBanner;
-        img.classList.remove('hidden');
-      }
-    }
-
-    // ==================== เปิด/ปิด Modal ====================
-    function openModal(modalId) {
-      const today = getTodayISO();
-      if (modalId === 'bookingModal') {
-        const dateInput = document.getElementById('bookingDate');
-        if (!dateInput.value) dateInput.value = today;
-        dateInput.min = today;
-        renderBookingRounds();
-        initVisitorsList();
-      } else if (modalId === 'scheduleModal') {
-        const schedInput = document.getElementById('scheduleDate');
-        if (!schedInput.value) schedInput.value = today;
-        renderScheduleView();
-      } else if (modalId === 'ticketsModal') {
-        renderMyTickets();
-      }
-
-      document.getElementById(modalId).classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeModal(modalId) {
-      document.getElementById(modalId).classList.add('hidden');
-    }
-
-    // ==================== 1. ระบบจองเข้าชม (BOOKING) ====================
-    function renderBookingRounds() {
-      const dateStr = document.getElementById('bookingDate').value || getTodayISO();
-      const currentSelected = Number(document.getElementById('selectedRoundId').value);
-      const container = document.getElementById('bookingRoundsGrid');
-      container.innerHTML = '';
-
-      ROUNDS_DATA.forEach(round => {
-        const booked = getBookedCount(dateStr, round.id);
-        const remaining = MAX_SEATS_PER_ROUND - booked;
-        const isFull = remaining <= 0;
-        const isSelected = currentSelected === round.id && !isFull;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.disabled = isFull;
-        btn.onclick = () => selectBookingRound(round.id);
-
-        btn.className = `p-2.5 rounded-2xl border text-left transition flex flex-col justify-between ${
-          isFull
-            ? 'bg-rose-950/30 border-rose-500/30 opacity-60 cursor-not-allowed'
-            : isSelected
-              ? 'bg-cyan-500/20 border-cyan-400 ring-2 ring-cyan-400/50'
-              : 'bg-[#1a1b26] border-white/10 hover:border-cyan-400/50'
-        }`;
-
-        btn.innerHTML = `
-          <div class="flex items-center justify-between w-full">
-            <span class="text-xs font-bold ${isSelected ? 'text-cyan-300' : 'text-white'}">${round.name}</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded-md font-semibold ${
-              isFull
-                ? 'bg-rose-500/30 text-rose-300'
-                : remaining <= 3
-                  ? 'bg-amber-500/30 text-amber-300'
-                  : 'bg-emerald-500/20 text-emerald-300'
-            }">
-              ${isFull ? 'เต็มแล้ว' : `ว่าง ${remaining}/${MAX_SEATS_PER_ROUND}`}
-            </span>
-          </div>
-          <div class="text-sm font-extrabold mt-1 ${isFull ? 'text-gray-400' : 'text-cyan-200'}">
-            ${round.time}
-          </div>
-        `;
-        container.appendChild(btn);
-      });
-    }
-
-    function selectBookingRound(roundId) {
-      document.getElementById('selectedRoundId').value = roundId;
-      renderBookingRounds();
-    }
-
-    function initVisitorsList() {
-      const list = document.getElementById('visitorsList');
-      if (list.children.length === 0) {
-        addVisitorRow();
-      }
-    }
-
-    function addVisitorRow() {
-      const dateStr = document.getElementById('bookingDate').value || getTodayISO();
-      const roundId = Number(document.getElementById('selectedRoundId').value);
-      const list = document.getElementById('visitorsList');
-      const currentCount = list.children.length;
-
-      if (roundId) {
-        const remaining = MAX_SEATS_PER_ROUND - getBookedCount(dateStr, roundId);
-        if (currentCount >= remaining) {
-          showToast(`รอบนี้เหลือที่นั่งว่างเพียง ${remaining} ที่นั่ง`, 'error');
-          return;
-        }
-      } else if (currentCount >= MAX_SEATS_PER_ROUND) {
-        showToast(`จองได้สูงสุดไม่เกิน ${MAX_SEATS_PER_ROUND} ท่านต่อรอบ`, 'error');
-        return;
-      }
-
-      const index = currentCount + 1;
-      const row = document.createElement('div');
-      row.className = 'visitor-item bg-[#1a1b26] p-3.5 rounded-2xl border border-white/10 space-y-2.5 relative';
-      row.innerHTML = `
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-cyan-300 visitor-label">บัตรใบที่ ${index}</span>
-          ${index > 1 ? `
-            <button type="button" onclick="removeVisitorRow(this)" class="text-xs text-rose-400 hover:text-rose-300 flex items-center gap-1">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              <span>ลบ</span>
-            </button>
-          ` : ''}
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <div class="sm:col-span-2">
-            <input type="text" name="visitorName" required placeholder="ชื่อ - นามสกุล"
-                   class="w-full bg-[#2b2d3c] text-white rounded-xl px-3 py-2.5 border border-white/15 focus:border-cyan-400 focus:outline-none text-sm placeholder-gray-400" />
-          </div>
-          <div>
-            <input type="number" name="visitorAge" required min="1" max="120" placeholder="อายุ (ปี)"
-                   class="w-full bg-[#2b2d3c] text-white rounded-xl px-3 py-2.5 border border-white/15 focus:border-cyan-400 focus:outline-none text-sm placeholder-gray-400" />
-          </div>
+      const div = document.createElement('div');
+      div.className = `round-item ${isFull ? 'full' : ''} ${isSelected ? 'selected' : ''}`;
+      div.innerHTML = `
+        <div class="round-title">${round}</div>
+        <div class="seat-badge ${badgeClass}">
+          <i class="fa-solid fa-chair"></i> ${isFull ? 'เต็มแล้ว' : `เหลือ ${rem}/12 ที่นั่ง`}
         </div>
       `;
-      list.appendChild(row);
-      reindexVisitorRows();
-      lucide.createIcons();
-    }
-
-    function removeVisitorRow(btn) {
-      btn.closest('.visitor-item').remove();
-      reindexVisitorRows();
-    }
-
-    function reindexVisitorRows() {
-      const items = document.querySelectorAll('#visitorsList .visitor-item');
-      items.forEach((item, idx) => {
-        const label = item.querySelector('.visitor-label');
-        if (label) label.textContent = `บัตรใบที่ ${idx + 1}`;
-      });
-    }
-
-    function submitBooking(event) {
-      event.preventDefault();
-
-      const dateStr = document.getElementById('bookingDate').value;
-      const roundId = Number(document.getElementById('selectedRoundId').value);
-      const contact = document.getElementById('bookingContact').value.trim();
-
-      if (!roundId) {
-        showToast('กรุณาเลือกรอบเวลาที่ต้องการเข้าชม', 'error');
-        return;
-      }
-
-      const roundObj = ROUNDS_DATA.find(r => r.id === roundId);
-      const visitorItems = document.querySelectorAll('#visitorsList .visitor-item');
-      const visitors = [];
-
-      for (const item of visitorItems) {
-        const name = item.querySelector('input[name="visitorName"]').value.trim();
-        const age = item.querySelector('input[name="visitorAge"]').value.trim();
-        if (name && age) {
-          visitors.push({ name, age: Number(age) });
-        }
-      }
-
-      if (visitors.length === 0) {
-        showToast('กรุณากรอกชื่อ-นามสกุล และอายุของผู้เข้าชม', 'error');
-        return;
-      }
-
-      // ตรวจสอบจำนวนที่นั่งว่างอีกครั้งป้องกันการจองเกิน 12 ท่าน
-      const alreadyBooked = getBookedCount(dateStr, roundId);
-      const remaining = MAX_SEATS_PER_ROUND - alreadyBooked;
-      if (visitors.length > remaining) {
-        showToast(`ขออภัย รอบเวลา ${roundObj.time} เหลือที่นั่งว่างเพียง ${remaining} ที่นั่ง`, 'error');
-        renderBookingRounds();
-        return;
-      }
-
-      // สร้างรายการ E-Ticket แยกตามรายบุคคล (1 คน / 1 บัตร)
-      const bookings = getBookings();
-      const nowISO = new Date().toISOString();
-
-      visitors.forEach((v, idx) => {
-        const randomCode = Math.floor(1000 + Math.random() * 9000);
-        const ticketId = `FC-${roundId.toString().padStart(2, '0')}-${randomCode}${idx + 1}`;
-        bookings.push({
-          ticketId,
-          name: v.name,
-          age: v.age,
-          contact,
-          date: dateStr,
-          roundId: roundObj.id,
-          roundName: roundObj.name,
-          roundTime: roundObj.time,
-          createdAt: nowISO
-        });
-      });
-
-      saveBookings(bookings);
-
-      // รีเซ็ตฟอร์ม
-      document.getElementById('bookingForm').reset();
-      document.getElementById('selectedRoundId').value = '';
-      document.getElementById('visitorsList').innerHTML = '';
-
-      closeModal('bookingModal');
-      showToast(`จองสำเร็จ ${visitors.length} บัตรเข้าชม! กำลังเปิด E-Ticket ของคุณ`, 'success');
-      openModal('ticketsModal');
-    }
-
-    // ==================== 2. ดูรอบเข้าชม (SCHEDULE VIEW) ====================
-    function renderScheduleView() {
-      const dateStr = document.getElementById('scheduleDate').value || getTodayISO();
-      const container = document.getElementById('scheduleRoundsList');
-      container.innerHTML = '';
-
-      let totalBooked = 0;
-      const totalCapacity = ROUNDS_DATA.length * MAX_SEATS_PER_ROUND;
-
-      ROUNDS_DATA.forEach(round => {
-        const booked = getBookedCount(dateStr, round.id);
-        totalBooked += booked;
-        const remaining = MAX_SEATS_PER_ROUND - booked;
-        const isFull = remaining <= 0;
-        const percent = Math.round((booked / MAX_SEATS_PER_ROUND) * 100);
-
-        // สร้างไอคอนรูปคน 12 จุดแสดงสถานะที่นั่ง
-        let seatDotsHtml = '';
-        for (let i = 1; i <= MAX_SEATS_PER_ROUND; i++) {
-          const isOccupied = i <= booked;
-          seatDotsHtml += `<span class="w-2.5 h-2.5 rounded-full ${isOccupied ? 'bg-rose-400' : 'bg-emerald-400'}" title="${isOccupied ? 'จองแล้ว' : 'ว่าง'}"></span>`;
-        }
-
-        const card = document.createElement('div');
-        card.className = 'bg-[#1a1b26] p-3.5 rounded-2xl border border-white/10 space-y-2.5';
-        card.innerHTML = `
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <span class="px-2.5 py-1 rounded-xl bg-cyan-500/15 text-cyan-300 font-bold text-xs">
-                ${round.name}
-              </span>
-              <span class="text-base font-extrabold text-white">${round.time}</span>
-            </div>
-            <div class="text-right">
-              ${isFull
-                ? `<span class="px-2.5 py-1 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold">เต็มแล้ว (0/12)</span>`
-                : `<span class="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold">ว่าง ${remaining} ที่นั่ง</span>`
-              }
-            </div>
-          </div>
-
-          <!-- Progress Bar & จุดแสดงที่นั่ง 12 ที่ -->
-          <div class="space-y-1.5">
-            <div class="w-full h-2 bg-[#2b2d3c] rounded-full overflow-hidden">
-              <div class="h-full ${isFull ? 'bg-rose-500' : 'bg-gradient-to-r from-cyan-400 to-emerald-400'} transition-all duration-300" style="width: ${percent}%"></div>
-            </div>
-            <div class="flex items-center justify-between text-[11px] text-gray-400">
-              <div class="flex items-center gap-1">${seatDotsHtml}</div>
-              <span>จองแล้ว ${booked}/${MAX_SEATS_PER_ROUND} ท่าน</span>
-            </div>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-
-      document.getElementById('totalBookedSeats').textContent = totalBooked;
-      document.getElementById('totalRemainingSeats').textContent = Math.max(0, totalCapacity - totalBooked);
-    }
-
-    // ==================== 3. บัตรเข้าชมของฉัน (MY E-TICKETS) ====================
-    function renderMyTickets() {
-      const bookings = getBookings();
-      const container = document.getElementById('myTicketsContainer');
-      container.innerHTML = '';
-
-      if (bookings.length === 0) {
-        container.innerHTML = `
-          <div class="bg-[#1a1b26] p-8 rounded-3xl border border-white/10 text-center space-y-3">
-            <div class="w-14 h-14 rounded-2xl bg-white/5 text-gray-400 flex items-center justify-center mx-auto">
-              <i data-lucide="ticket" class="w-7 h-7"></i>
-            </div>
-            <p class="text-sm text-gray-300">ยังไม่มีบัตรเข้าชมในขณะนี้</p>
-            <button type="button" onclick="closeModal('ticketsModal'); openModal('bookingModal')"
-                    class="inline-flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs sm:text-sm px-5 py-2.5 rounded-2xl transition">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>กดจองเข้าชมเลย</span>
-            </button>
-          </div>
-        `;
-        lucide.createIcons();
-        return;
-      }
-
-      // เรียงบัตรล่าสุดขึ้นก่อน
-      const sorted = [...bookings].reverse();
-
-      sorted.forEach(ticket => {
-        const card = document.createElement('div');
-        card.className = 'bg-gradient-to-br from-[#1a1b26] to-[#132232] rounded-3xl border border-cyan-400/40 p-4 shadow-xl space-y-3 relative overflow-hidden';
-
-        card.innerHTML = `
-          <!-- ส่วนบนของบัตร -->
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <span class="inline-block text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-cyan-400/20 text-cyan-300 border border-cyan-400/30">
-                E-TICKET • FLYING CINEMA 5D
-              </span>
-              <h3 class="text-base sm:text-lg font-extrabold text-white mt-1">
-                ${ticket.name} <span class="text-xs font-normal text-cyan-200">(อายุ ${ticket.age} ปี)</span>
-              </h3>
-              <p class="text-xs text-gray-300 mt-0.5">นิทรรศการเกษตรอนาคต พิพิธภัณฑ์ในหลวงรักเรา ชั้น 2</p>
-            </div>
-
-            <!-- QR Code จำลอง SVG -->
-            <div class="bg-white p-1.5 rounded-xl shrink-0 shadow">
-              <svg class="w-14 h-14 text-slate-950" viewBox="0 0 36 36" fill="currentColor">
-                <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm10-26h2v4h-2V2zm4 2h2v4h-2V4zm-4 6h4v2h-4v-2zm-2 4h6v2h-6v-2zm8 0h2v4h-2v-4zm4 2h4v2h-4v-2zm-18 2h4v2H8v-2zm6 2h2v4h-2v-4zm4 2h4v2h-4v-2zm6 2h2v6h-2v-6zm-10 4h4v2h-4v-2zm6 2h2v4h-2v-4zm4 2h4v2h-4v-2z"/>
-              </svg>
-            </div>
-          </div>
-
-          <!-- ข้อมูลวันที่ รอบเวลา รหัสบัตร -->
-          <div class="grid grid-cols-3 gap-2 bg-black/30 p-2.5 rounded-2xl border border-white/10 text-xs">
-            <div>
-              <span class="text-gray-400 block text-[10px]">วันที่เข้าชม</span>
-              <span class="font-bold text-white">${formatThaiDate(ticket.date)}</span>
-            </div>
-            <div>
-              <span class="text-gray-400 block text-[10px]">รอบเวลา</span>
-              <span class="font-bold text-emerald-400">${ticket.roundTime}</span>
-            </div>
-            <div>
-              <span class="text-gray-400 block text-[10px]">รหัสบัตร</span>
-              <span class="font-bold text-cyan-300">${ticket.ticketId}</span>
-            </div>
-          </div>
-
-          <!-- รอยปรุตั๋ว -->
-          <div class="ticket-divider my-2"></div>
-
-          <!-- ส่วนล่าง: ช่องทางติดต่อ & ปุ่มยกเลิกบัตร -->
-          <div class="flex items-center justify-between gap-2 pt-1">
-            <div class="text-[11px] text-gray-300 truncate">
-              ติดต่อ: <span class="text-white font-medium">${ticket.contact}</span>
-            </div>
-            <button type="button" onclick="confirmCancelTicket('${ticket.ticketId}')"
-                    class="shrink-0 inline-flex items-center gap-1.5 bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-xl border border-rose-500/40 transition">
-              <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
-              <span>ยกเลิกบัตร</span>
-            </button>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-
-      lucide.createIcons();
-    }
-
-    function confirmCancelTicket(ticketId) {
-      openConfirmDialog(
-        'ยืนยันการยกเลิกบัตรเข้าชม?',
-        `ต้องการยกเลิกบัตรรหัส ${ticketId} ใช่หรือไม่? ระบบจะคืนจำนวนที่นั่งว่างกลับเข้าสู่รอบเวลานั้นทันที`,
-        () => {
-          const bookings = getBookings().filter(b => b.ticketId !== ticketId);
-          saveBookings(bookings);
-          renderMyTickets();
-          if (!document.getElementById('adminDashboardSection').classList.contains('hidden')) {
-            renderAdminDashboard();
-          }
-          showToast('ยกเลิกบัตรเรียบร้อยแล้ว และคืนที่นั่งว่างเข้าระบบแล้ว', 'success');
-        }
-      );
-    }
-
-    // ==================== 5. กล่องข้อความแจ้งเตือนจากแอดมิน ====================
-    function updateInboxBadge() {
-      const messages = getAdminMessages();
-      const unreadCount = messages.filter(m => !m.isRead).length;
-      const badge = document.getElementById('unreadBadge');
-
-      if (unreadCount > 0) {
-        badge.textContent = unreadCount;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    function openInboxModal() {
-      const messages = getAdminMessages();
-      const container = document.getElementById('inboxMessagesContainer');
-      container.innerHTML = '';
-
-      if (messages.length === 0) {
-        container.innerHTML = `
-          <div class="bg-[#1a1b26] p-6 rounded-2xl border border-white/10 text-center space-y-2">
-            <i data-lucide="bell-off" class="w-8 h-8 text-gray-500 mx-auto"></i>
-            <p class="text-sm text-gray-300">ยังไม่มีข้อความส่วนตัวจากแอดมิน</p>
-            <p class="text-xs text-gray-500">กล่องข้อความจะแสดงเมื่อแอดมินส่งข้อความแจ้งเตือนส่วนตัวถึงผู้จอง</p>
-          </div>
-        `;
-      } else {
-        // ทำเครื่องหมายว่าอ่านแล้วทั้งหมดเมื่อเปิดดู
-        const updated = messages.map(m => ({ ...m, isRead: true }));
-        saveAdminMessages(updated);
-
-        [...updated].reverse().forEach(msg => {
-          const item = document.createElement('div');
-          item.className = 'bg-[#1a1b26] p-4 rounded-2xl border border-cyan-400/30 space-y-1.5';
-          item.innerHTML = `
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-cyan-300">ถึง: ${msg.recipientName}</span>
-              <span class="text-gray-400">${msg.sentAt}</span>
-            </div>
-            <p class="text-sm text-white leading-relaxed bg-[#2b2d3c] p-3 rounded-xl border border-white/5">
-              ${msg.text}
-            </p>
-          `;
-          container.appendChild(item);
-        });
-      }
-
-      document.getElementById('inboxModal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    // ==================== 6. ระบบแอดมิน (ADMIN SYSTEM) ====================
-    function openAdminModal() {
-      document.getElementById('adminModal').classList.remove('hidden');
-      if (isAdminLoggedIn) {
-        showAdminDashboard();
-      } else {
-        document.getElementById('adminLoginSection').classList.remove('hidden');
-        document.getElementById('adminDashboardSection').classList.add('hidden');
-        document.getElementById('adminLogoutBtn').classList.add('hidden');
-      }
-      lucide.createIcons();
-    }
-
-    function verifyAdminLogin(event) {
-      event.preventDefault();
-      const pwd = document.getElementById('adminPasswordInput').value.trim();
-      if (pwd === '1234') {
-        isAdminLoggedIn = true;
-        document.getElementById('adminPasswordInput').value = '';
-        showAdminDashboard();
-        showToast('เข้าสู่ระบบแอดมินสำเร็จ', 'success');
-      } else {
-        showToast('รหัสผ่านไม่ถูกต้อง (ทดสอบใช้รหัส 1234)', 'error');
-      }
-    }
-
-    function logoutAdmin() {
-      isAdminLoggedIn = false;
-      document.getElementById('adminLoginSection').classList.remove('hidden');
-      document.getElementById('adminDashboardSection').classList.add('hidden');
-      document.getElementById('adminLogoutBtn').classList.add('hidden');
-      showToast('ออกจากระบบแอดมินแล้ว', 'success');
-    }
-
-    function showAdminDashboard() {
-      document.getElementById('adminLoginSection').classList.add('hidden');
-      document.getElementById('adminDashboardSection').classList.remove('hidden');
-      document.getElementById('adminLogoutBtn').classList.remove('hidden');
-
-      const filterDate = document.getElementById('adminFilterDate');
-      if (!filterDate.value) filterDate.value = getTodayISO();
-
-      renderAdminDashboard();
-    }
-
-    function renderAdminDashboard() {
-      const dateStr = document.getElementById('adminFilterDate').value || getTodayISO();
-      const allBookings = getBookings();
-      const dayBookings = allBookings.filter(b => b.date === dateStr);
-
-      document.getElementById('adminTotalDayCount').textContent = dayBookings.length;
-
-      // 1. เติมตารางสรุป 12 รอบ
-      const tbody = document.getElementById('adminRoundSummaryBody');
-      tbody.innerHTML = '';
-
-      ROUNDS_DATA.forEach(round => {
-        const booked = dayBookings.filter(b => Number(b.roundId) === round.id).length;
-        const remaining = MAX_SEATS_PER_ROUND - booked;
-        const isFull = remaining <= 0;
-
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="py-2 px-2 font-semibold text-white">${round.name}</td>
-          <td class="py-2 px-2 text-cyan-200">${round.time}</td>
-          <td class="py-2 px-2 text-center font-bold text-white">${booked}</td>
-          <td class="py-2 px-2 text-center font-bold ${isFull ? 'text-rose-400' : 'text-emerald-400'}">${remaining}</td>
-          <td class="py-2 px-2 text-right">
-            <span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold ${
-              isFull ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/20 text-emerald-300'
-            }">
-              ${isFull ? 'เต็ม' : 'ว่าง'}
-            </span>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      // 2. เติมตัวเลือกผู้รับข้อความส่วนตัว
-      const recipientSelect = document.getElementById('adminMessageRecipient');
-      recipientSelect.innerHTML = '';
-      if (allBookings.length === 0) {
-        recipientSelect.innerHTML = `<option value="">-- ยังไม่มีรายชื่อผู้จองในระบบ --</option>`;
-      } else {
-        allBookings.forEach(b => {
-          const opt = document.createElement('option');
-          opt.value = `${b.name} (${b.ticketId} - รอบ ${b.roundTime})`;
-          opt.textContent = `${b.name} | รอบ ${b.roundTime} (${formatThaiDate(b.date)}) | ${b.contact}`;
-          recipientSelect.appendChild(opt);
-        });
-      }
-
-      // 3. เติมรายชื่อผู้จองทั้งหมดของวันที่เลือก
-      const listContainer = document.getElementById('adminBookingsList');
-      listContainer.innerHTML = '';
-
-      if (dayBookings.length === 0) {
-        listContainer.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">ยังไม่มีรายการจองในวันที่ ${formatThaiDate(dateStr)}</p>`;
-      } else {
-        dayBookings.forEach(b => {
-          const item = document.createElement('div');
-          item.className = 'bg-[#2b2d3c] p-3 rounded-xl border border-white/10 flex items-center justify-between gap-2 text-xs';
-          item.innerHTML = `
-            <div class="min-w-0">
-              <div class="font-bold text-white truncate">${b.name} <span class="text-gray-300 font-normal">(อายุ ${b.age} ปี)</span></div>
-              <div class="text-cyan-300 mt-0.5">${b.roundName} (${b.roundTime}) • รหัส ${b.ticketId}</div>
-              <div class="text-gray-400 truncate">ติดต่อ: ${b.contact}</div>
-            </div>
-            <button type="button" onclick="confirmCancelTicket('${b.ticketId}')"
-                    class="shrink-0 bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white px-2.5 py-1.5 rounded-lg border border-rose-500/40 font-semibold transition">
-              ยกเลิก
-            </button>
-          `;
-          listContainer.appendChild(item);
-        });
-      }
-
-      lucide.createIcons();
-    }
-
-    // แอดมินส่งข้อความส่วนตัวหาผู้จอง
-    function sendAdminMessage(event) {
-      event.preventDefault();
-      const recipient = document.getElementById('adminMessageRecipient').value;
-      const text = document.getElementById('adminMessageText').value.trim();
-
-      if (!recipient) {
-        showToast('ยังไม่มีรายชื่อผู้จองให้เลือกส่งข้อความ', 'error');
-        return;
-      }
-
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
-
-      const messages = getAdminMessages();
-      messages.push({
-        id: Date.now(),
-        recipientName: recipient,
-        text,
-        sentAt: `${formatThaiDate(getTodayISO())} ${timeStr}`,
-        isRead: false
-      });
-
-      saveAdminMessages(messages);
-      document.getElementById('adminMessageText').value = '';
-      showToast('ส่งข้อความส่วนตัวถึงผู้จองเรียบร้อยแล้ว (แจ้งเตือนที่กระดิ่งมุมขวาบน)', 'success');
-    }
-
-    // ==================== EXPORT EXCEL (.XLSX) & GOOGLE SHEETS (.CSV) ====================
-    function buildExportRows(dateStr) {
-      const allBookings = getBookings().filter(b => b.date === dateStr);
-
-      // ตารางที่ 1: สรุปจำนวนคนแยกตามรอบ
-      const summarySheetData = ROUNDS_DATA.map(r => {
-        const booked = allBookings.filter(b => Number(b.roundId) === r.id).length;
-        return {
-          'วันที่เข้าชม': formatThaiDate(dateStr),
-          'รอบที่': r.name,
-          'เวลาเข้าชม': r.time,
-          'จำนวนที่นั่งเต็ม': MAX_SEATS_PER_ROUND,
-          'จำนวนผู้จอง (คน)': booked,
-          'จำนวนที่นั่งคงเหลือ (คน)': MAX_SEATS_PER_ROUND - booked,
-          'สถานะ': (MAX_SEATS_PER_ROUND - booked) <= 0 ? 'เต็มแล้ว' : 'เปิดจอง'
+      if (!isFull) {
+        div.onclick = () => {
+          selectedRound = round;
+          renderBookingRounds();
         };
-      });
+      }
+      grid.appendChild(div);
+    });
+  }
 
-      // เพิ่มแถวรวมทั้งหมด
-      const totalBooked = allBookings.length;
-      summarySheetData.push({
-        'วันที่เข้าชม': 'รวมทั้งหมด',
-        'รอบที่': '12 รอบ',
-        'เวลาเข้าชม': '09.00 - 15.30 น.',
-        'จำนวนที่นั่งเต็ม': 144,
-        'จำนวนผู้จอง (คน)': totalBooked,
-        'จำนวนที่นั่งคงเหลือ (คน)': 144 - totalBooked,
-        'สถานะ': '-'
-      });
+  // Add extra visitor field
+  function addVisitorField() {
+    const container = document.getElementById('visitorsContainer');
+    const count = container.children.length + 1;
+    if (count > 12) return alert("จองได้สูงสุด 12 ท่านต่อรอบ");
 
-      // ตารางที่ 2: รายชื่อผู้จองรายบุคคล
-      const visitorsSheetData = allBookings.map((b, idx) => ({
-        'ลำดับ': idx + 1,
-        'รหัสบัตร E-Ticket': b.ticketId,
-        'วันที่เข้าชม': formatThaiDate(b.date),
-        'รอบที่': b.roundName,
-        'เวลาเข้าชม': b.roundTime,
-        'ชื่อ - นามสกุล': b.name,
-        'อายุ (ปี)': b.age,
-        'ช่องทางติดต่อ': b.contact
+    const div = document.createElement('div');
+    div.className = 'visitor-card';
+    div.innerHTML = `
+      <div class="visitor-card-header">
+        <span>ผู้เข้าชมคนที่ ${count} (1 คน / 1 บัตรเข้าชม)</span>
+        <button type="button" class="btn-remove-visitor" onclick="this.closest('.visitor-card').remove()"><i class="fa-solid fa-trash"></i> ลบ</button>
+      </div>
+      <div class="visitor-row">
+        <input type="text" class="form-control v-name" placeholder="ชื่อ - นามสกุล *">
+        <input type="number" class="form-control v-age" placeholder="อายุ (ปี) *" min="1" max="120">
+      </div>
+    `;
+    container.appendChild(div);
+  }
+
+  // Submit Booking
+  async function submitBooking() {
+    const date = document.getElementById('bookDate').value;
+    const contact = document.getElementById('bookContact').value.trim();
+
+    if (!date) return alert("กรุณาเลือกวันที่เข้าชม");
+    if (!selectedRound) return alert("กรุณาเลือกรอบเวลาเข้าชม");
+    if (!contact) return alert("กรุณากรอกช่องทางติดต่อ");
+
+    const visitorCards = document.querySelectorAll('.visitor-card');
+    const visitors = [];
+    for (let card of visitorCards) {
+      const name = card.querySelector('.v-name').value.trim();
+      const age = card.querySelector('.v-age').value.trim();
+      if (!name || !age) return alert("กรุณากรอกชื่อ-นามสกุล และอายุของผู้เข้าชมให้ครบทุกท่าน");
+      visitors.push({ name, age });
+    }
+
+    const rem = getRemainingSeats(date, selectedRound);
+    if (visitors.length > rem) {
+      return alert(`ขออภัย รอบนี้เหลือที่นั่งเพียง ${rem} ที่นั่ง`);
+    }
+
+    // Save user contact locally for auto-fetching tickets & messages
+    localStorage.setItem('my_contact', contact);
+
+    showLoader(true, "กำลังบันทึกการจอง...");
+
+    if (GAS_URL === " https://script.google.com/macros/s/AKfycbw0nicKXd5mltM-Y94JfQMoCClugc37ydTQ7V461ZrF-JMuuxnLXsmOznx7w-BwkGxQ/exec" || !GAS_URL) {
+      // Demo Mode
+      const newTickets = visitors.map(v => ({
+        ticketId: "FC-" + Math.floor(100000 + Math.random() * 900000),
+        date, round: selectedRound, name: v.name, age: v.age, contact,
+        status: "CONFIRMED", checkedIn: false
       }));
-
-      return { summarySheetData, visitorsSheetData };
+      allBookings.push(...newTickets);
+      localStorage.setItem('demo_bookings', JSON.stringify(allBookings));
+      showLoader(false);
+      alert("จองเข้าชมสำเร็จ!");
+      selectedRound = "";
+      showView('tickets');
+      checkUserMessages();
+      return;
     }
 
-    // Export ไฟล์ Excel แท้ (.xlsx) มี 2 ชีต: สรุปจำนวนคนรายรอบ และ รายชื่อผู้เข้าชม
-    function exportToExcel() {
-      const dateStr = document.getElementById('adminFilterDate').value || getTodayISO();
-      const { summarySheetData, visitorsSheetData } = buildExportRows(dateStr);
-
-      const wb = XLSX.utils.book_new();
-      const wsSummary = XLSX.utils.json_to_sheet(summarySheetData);
-      XLSX.utils.book_append_sheet(wb, wsSummary, 'สรุปจำนวนผู้เข้าชม');
-
-      const wsVisitors = XLSX.utils.json_to_sheet(
-        visitorsSheetData.length > 0
-          ? visitorsSheetData
-          : [{ 'หมายเหตุ': 'ยังไม่มีรายการจองในวันที่เลือก' }]
-      );
-      XLSX.utils.book_append_sheet(wb, wsVisitors, 'รายชื่อผู้จองรายบุคคล');
-
-      XLSX.writeFile(wb, `สรุปยอดเข้าชม_เกษตรอนาคต_${dateStr}.xlsx`);
-      showToast('ดาวน์โหลดไฟล์ Excel (.xlsx) เรียบร้อยแล้ว', 'success');
-    }
-
-    // Export ไฟล์ CSV (UTF-8 BOM) พร้อมเปิดใช้งานใน Google Sheets ทันที
-    function exportToGoogleSheetsCSV() {
-      const dateStr = document.getElementById('adminFilterDate').value || getTodayISO();
-      const { summarySheetData, visitorsSheetData } = buildExportRows(dateStr);
-
-      let csvContent = '\uFEFF'; // UTF-8 BOM เพื่อให้อ่านภาษาไทยไม่เพี้ยน
-      csvContent += `สรุปจำนวนผู้เข้าชมนิทรรศการ เกษตรอนาคต FLYING CINEMA วันที่ ${formatThaiDate(dateStr)}\n`;
-      csvContent += 'วันที่เข้าชม,รอบที่,เวลาเข้าชม,ที่นั่งเต็ม,จองแล้ว(คน),คงเหลือ(คน),สถานะ\n';
-
-      summarySheetData.forEach(row => {
-        csvContent += `"${row['วันที่เข้าชม']}","${row['รอบที่']}","${row['เวลาเข้าชม']}",${row['จำนวนที่นั่งเต็ม']},${row['จำนวนผู้จอง (คน)']},${row['จำนวนที่นั่งคงเหลือ (คน)']},"${row['สถานะ']}"\n`;
+    try {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "book",
+          date,
+          round: selectedRound,
+          contact,
+          visitors
+        })
       });
-
-      csvContent += '\nรายชื่อผู้จองเข้าชมรายบุคคล\n';
-      csvContent += 'ลำดับ,รหัสบัตร,วันที่เข้าชม,รอบที่,เวลาเข้าชม,ชื่อ-นามสกุล,อายุ,ช่องทางติดต่อ\n';
-
-      visitorsSheetData.forEach(v => {
-        csvContent += `${v['ลำดับ']},"${v['รหัสบัตร E-Ticket']}","${v['วันที่เข้าชม']}","${v['รอบที่']}","${v['เวลาเข้าชม']}","${v['ชื่อ - นามสกุล']}",${v['อายุ (ปี)']},"${v['ช่องทางติดต่อ']}"\n`;
-      });
-
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `GoogleSheets_เกษตรอนาคต_${dateStr}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      showToast('ดาวน์โหลดไฟล์ CSV สำหรับนำเข้า Google Sheets เรียบร้อยแล้ว', 'success');
-    }
-
-    // ==================== UI HELPERS (CONFIRM & TOAST) ====================
-    function openConfirmDialog(title, message, onConfirm) {
-      document.getElementById('confirmTitle').textContent = title;
-      document.getElementById('confirmMessage').textContent = message;
-      confirmCallback = onConfirm;
-      document.getElementById('confirmDialog').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeConfirmDialog() {
-      document.getElementById('confirmDialog').classList.add('hidden');
-      confirmCallback = null;
-    }
-
-    document.getElementById('confirmProceedBtn').addEventListener('click', () => {
-      if (typeof confirmCallback === 'function') {
-        confirmCallback();
-      }
-      closeConfirmDialog();
-    });
-
-    let toastTimer = null;
-    function showToast(message, type = 'success') {
-      const toast = document.getElementById('toastNotification');
-      const textEl = document.getElementById('toastText');
-      const iconEl = document.getElementById('toastIcon');
-
-      textEl.textContent = message;
-      if (type === 'error') {
-        toast.classList.remove('border-cyan-400/50');
-        toast.classList.add('border-rose-500');
-        iconEl.setAttribute('data-lucide', 'alert-circle');
-        iconEl.className = 'w-5 h-5 text-rose-400 shrink-0';
+      const result = await res.json();
+      if (result.status === "success") {
+        await fetchAllData();
+        alert("จองเข้าชมสำเร็จ!");
+        selectedRound = "";
+        showView('tickets');
+        checkUserMessages();
       } else {
-        toast.classList.remove('border-rose-500');
-        toast.classList.add('border-cyan-400/50');
-        iconEl.setAttribute('data-lucide', 'check-circle');
-        iconEl.className = 'w-5 h-5 text-emerald-400 shrink-0';
+        alert(result.message || "เกิดข้อผิดพลาดในการจอง");
       }
+    } catch (e) {
+      alert("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่");
+    } finally {
+      showLoader(false);
+    }
+  }
 
-      toast.classList.remove('hidden');
-      lucide.createIcons();
+  // Render Schedule View
+  async function renderScheduleView() {
+    await fetchAllData();
+    const date = document.getElementById('scheduleDate').value;
+    const grid = document.getElementById('scheduleRoundsGrid');
+    grid.innerHTML = "";
 
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 3500);
+    let totalRem = 0;
+
+    ROUNDS.forEach(round => {
+      const rem = getRemainingSeats(date, round);
+      totalRem += rem;
+      const isFull = rem === 0;
+
+      let badgeClass = "";
+      if (isFull) badgeClass = "full";
+      else if (rem <= 4) badgeClass = "low";
+
+      const div = document.createElement('div');
+      div.className = `round-item ${isFull ? 'full' : ''}`;
+      div.innerHTML = `
+        <div class="round-title">${round}</div>
+        <div class="seat-badge ${badgeClass}">
+          <i class="fa-solid fa-user-group"></i> ${isFull ? 'เต็ม (0/12)' : `ว่าง ${rem} / 12 ที่นั่ง`}
+        </div>
+      `;
+      grid.appendChild(div);
+    });
+
+    document.getElementById('totalRemainingSeats').innerText = `${totalRem} / ${ROUNDS.length * MAX_SEATS_PER_ROUND}`;
+  }
+
+  // Render My Tickets
+  async function renderMyTickets() {
+    await fetchAllData();
+    const savedContact = localStorage.getItem('my_contact') || "";
+    const inputEl = document.getElementById('searchContactInput');
+    if (!inputEl.value && savedContact) inputEl.value = savedContact;
+
+    const searchVal = inputEl.value.trim();
+    const container = document.getElementById('myTicketsContainer');
+    container.innerHTML = "";
+
+    if (!searchVal) {
+      container.innerHTML = `<p style="text-align:center; color:var(--text-muted); margin-top:20px;">กรุณากรอกเบอร์โทรศัพท์หรือช่องทางติดต่อที่ใช้จอง เพื่อแสดงบัตรของคุณ</p>`;
+      return;
     }
 
-    // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
-    window.addEventListener('DOMContentLoaded', () => {
-      applyCustomImages();
-      updateHomeSummary();
-      updateInboxBadge();
-      lucide.createIcons();
+    const myTickets = allBookings.filter(b => b.contact === searchVal && b.status === "CONFIRMED");
+
+    if (myTickets.length === 0) {
+      container.innerHTML = `<p style="text-align:center; color:var(--text-muted); margin-top:20px;">ไม่พบบัตรเข้าชมที่ใช้งานได้สำหรับข้อมูลนี้</p>`;
+      return;
+    }
+
+    myTickets.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'eticket';
+      card.innerHTML = `
+        <div class="eticket-header">
+          <div>
+            <div style="font-size:0.75rem; color:var(--accent-cyan);">FLYING CINEMA 5D</div>
+            <div style="font-weight:700;">เกษตรอนาคต</div>
+          </div>
+          <div style="text-align:right;">
+            <span style="background:var(--accent-green); color:#000; padding:2px 8px; border-radius:8px; font-size:0.75rem; font-weight:700;">
+              ${t.checkedIn ? 'เช็กอินแล้ว' : 'E-TICKET'}
+            </span>
+          </div>
+        </div>
+        <div class="eticket-body">
+          <div class="eticket-info">
+            <p><strong>รหัสบัตร:</strong> ${t.ticketId}</p>
+            <p><strong>ผู้เข้าชม:</strong> ${t.name} (อายุ ${t.age} ปี)</p>
+            <p><strong>วันที่เข้าชม:</strong> ${t.date}</p>
+            <p><strong>รอบเวลา:</strong> ${t.round}</p>
+          </div>
+        </div>
+        <div class="eticket-notice">
+          โปรดยืนยันเข้าชมต่อเจ้าหน้าที่หน้าโรงภาพยนตร์ ภายใน 20 นาที ก่อนรอบเวลา
+        </div>
+        <div class="eticket-qr">
+          <div id="qr-${t.ticketId}"></div>
+          <small style="margin-top:6px; color:#555;">แสดง QR Code นี้ให้เจ้าหน้าที่สแกน</small>
+        </div>
+        ${!t.checkedIn ? `<button class="btn-cancel-ticket" onclick="cancelTicket('${t.ticketId}')">ยกเลิกบัตรใบนี้</button>` : ''}
+      `;
+      container.appendChild(card);
+
+      // Generate QR Code
+      new QRCode(document.getElementById(`qr-${t.ticketId}`), {
+        text: t.ticketId,
+        width: 130,
+        height: 130
+      });
     });
-  </script>
+  }
+
+  function searchMyTickets() {
+    const val = document.getElementById('searchContactInput').value.trim();
+    if (val) {
+      localStorage.setItem('my_contact', val);
+      checkUserMessages();
+    }
+    renderMyTickets();
+  }
+
+  // Cancel Ticket
+  async function cancelTicket(ticketId) {
+    if (!confirm(`ยืนยันการยกเลิกบัตรรหัส ${ticketId} ใช่หรือไม่?\n(ที่นั่งจะถูกคืนกลับเข้าระบบทันที)`)) return;
+
+    showLoader(true, "กำลังยกเลิกบัตรและคืนที่นั่ง...");
+
+    if (GAS_URL === "HTTPS://SCRIPT.GOOGLE.COM/MACROS/S/AKFYCBW0NICKXD5MLTM-Y94JFQMOCCLUGC37YDTQ7V461ZRF-JMUUXNLXSMOZNX7W-BWKGXQ/EXEC" || !GAS_URL) {
+      const idx = allBookings.findIndex(b => b.ticketId === ticketId);
+      if (idx !== -1) allBookings[idx].status = "CANCELLED";
+      localStorage.setItem('demo_bookings', JSON.stringify(allBookings));
+      showLoader(false);
+      alert("ยกเลิกบัตรเรียบร้อยแล้ว");
+      renderMyTickets();
+      return;
+    }
+
+    try {
+      await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "cancel", ticketId })
+      });
+      await fetchAllData();
+      alert("ยกเลิกบัตรเรียบร้อยแล้ว");
+      renderMyTickets();
+    } catch (e) {
+      alert("เกิดข้อผิดพลาดในการยกเลิก");
+    } finally {
+      showLoader(false);
+    }
+  }
+
+  // Check Admin Messages for current user
+  function checkUserMessages() {
+    const myContact = localStorage.getItem('my_contact');
+    const bellBtn = document.getElementById('msgBellBtn');
+    if (!myContact) {
+      bellBtn.style.display = 'none';
+      return;
+    }
+
+    const myMsgs = allMessages.filter(m => m.targetContact === myContact);
+    if (myMsgs.length > 0) {
+      bellBtn.style.display = 'flex';
+      document.getElementById('msgCountBadge').innerText = myMsgs.length;
+    } else {
+      bellBtn.style.display = 'none';
+    }
+  }
+
+  function openInboxModal() {
+    const myContact = localStorage.getItem('my_contact');
+    const myMsgs = allMessages.filter(m => m.targetContact === myContact);
+    const list = document.getElementById('inboxMessagesList');
+    list.innerHTML = myMsgs.map(m => `
+      <div style="background:var(--bg-card); padding:12px; border-radius:10px; margin-bottom:8px; border-left:3px solid var(--accent-cyan);">
+        <div style="font-size:0.9rem;">${m.message}</div>
+        <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">จากผู้ดูแลระบบ</div>
+      </div>
+    `).join('');
+    document.getElementById('inboxModal').classList.add('active');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+  }
+
+  // Admin Functions
+  function openAdminLogin() {
+    document.getElementById('adminLoginModal').classList.add('active');
+  }
+
+  function verifyAdmin() {
+    const pin = document.getElementById('adminPinInput').value;
+    if (pin === ADMIN_PIN) {
+      closeModal('adminLoginModal');
+      document.getElementById('adminPinInput').value = "";
+      showView('admin');
+    } else {
+      alert("รหัสผ่านไม่ถูกต้อง");
+    }
+  }
+
+  async function renderAdminDashboard() {
+    await fetchAllData();
+    const todayBookings = allBookings.filter(b => b.date === todayStr && b.status === "CONFIRMED");
+    const checkedInCount = todayBookings.filter(b => b.checkedIn).length;
+
+    document.getElementById('adminTotalBooked').innerText = todayBookings.length;
+    document.getElementById('adminCheckedIn').innerText = checkedInCount;
+
+    const list = document.getElementById('adminBookingList');
+    list.innerHTML = todayBookings.length === 0 
+      ? `<p style="color:var(--text-muted); font-size:0.85rem;">ยังไม่มีรายการจองวันนี้</p>`
+      : todayBookings.map(b => `
+        <div class="visitor-card" style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-weight:600; font-size:0.9rem;">${b.name} (${b.age} ปี)</div>
+            <div style="font-size:0.75rem; color:var(--accent-cyan);">${b.round} | รหัส: ${b.ticketId}</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">ติดต่อ: ${b.contact}</div>
+          </div>
+          <div>
+            ${b.checkedIn 
+              ? `<span style="color:var(--accent-green); font-size:0.8rem; font-weight:bold;"><i class="fa-solid fa-circle-check"></i> เข้าชมแล้ว</span>`
+              : `<button class="btn-admin" style="font-size:0.75rem;" onclick="adminCheckInTicket('${b.ticketId}')">เช็กอิน</button>`
+            }
+          </div>
+        </div>
+      `).join('');
+  }
+
+  function startQRScanner() {
+    html5QrcodeScanner = new Html5Qrcode("qr-reader");
+    html5QrcodeScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 220, height: 220 } },
+      (decodedText) => {
+        html5QrcodeScanner.stop();
+        adminCheckInTicket(decodedText);
+      },
+      (errorMessage) => {}
+    ).catch(err => alert("ไม่สามารถเปิดกล้องได้: " + err));
+  }
+
+  async function adminCheckInTicket(codeOverride) {
+    const ticketId = (codeOverride || document.getElementById('manualTicketId').value).trim();
+    if (!ticketId) return alert("กรุณาระบุรหัสบัตร");
+
+    showLoader(true, "กำลังยืนยันการเข้าชม...");
+
+    if (GAS_URL === "HTTPS://SCRIPT.GOOGLE.COM/MACROS/S/AKFYCBW0NICKXD5MLTM-Y94JFQMOCCLUGC37YDTQ7V461ZRF-JMUUXNLXSMOZNX7W-BWKGXQ/EXEC" || !GAS_URL) {
+      const b = allBookings.find(x => x.ticketId === ticketId);
+      if (!b) { showLoader(false); return alert("ไม่พบรหัสบัตรนี้"); }
+      if (b.status === "CANCELLED") { showLoader(false); return alert("บัตรนี้ถูกยกเลิกแล้ว"); }
+      b.checkedIn = true;
+      localStorage.setItem('demo_bookings', JSON.stringify(allBookings));
+      showLoader(false);
+      alert(`เช็กอินสำเร็จ!\nคุณ ${b.name} (${b.round})`);
+      document.getElementById('manualTicketId').value = "";
+      renderAdminDashboard();
+      return;
+    }
+
+    try {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "checkin", ticketId })
+      });
+      const result = await res.json();
+      if (result.status === "success") {
+        alert(`เช็กอินสำเร็จ!\nคุณ ${result.visitor.name} (${result.visitor.round})`);
+        document.getElementById('manualTicketId').value = "";
+        renderAdminDashboard();
+      } else {
+        alert(result.message);
+      }
+    } catch (e) {
+      alert("เกิดข้อผิดพลาด");
+    } finally {
+      showLoader(false);
+    }
+  }
+
+  async function adminSendMessage() {
+    const targetContact = document.getElementById('adminTargetContact').value.trim();
+    const message = document.getElementById('adminMsgText').value.trim();
+    if (!targetContact || !message) return alert("กรุณากรอกช่องทางติดต่อและข้อความ");
+
+    showLoader(true, "กำลังส่งข้อความ...");
+
+    if (GAS_URL === "HTTPS://SCRIPT.GOOGLE.COM/MACROS/S/AKFYCBW0NICKXD5MLTM-Y94JFQMOCCLUGC37YDTQ7V461ZRF-JMUUXNLXSMOZNX7W-BWKGXQ/EXEC" || !GAS_URL) {
+      allMessages.push({ targetContact, message, timestamp: new Date() });
+      localStorage.setItem('demo_messages', JSON.stringify(allMessages));
+      showLoader(false);
+      alert("ส่งข้อความแจ้งเตือนส่วนตัวเรียบร้อย!");
+      document.getElementById('adminMsgText').value = "";
+      checkUserMessages();
+      return;
+    }
+
+    try {
+      await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "sendMessage", targetContact, message })
+      });
+      await fetchAllData();
+      alert("ส่งข้อความแจ้งเตือนส่วนตัวเรียบร้อย!");
+      document.getElementById('adminMsgText').value = "";
+      checkUserMessages();
+    } catch (e) {
+      alert("ส่งข้อความไม่สำเร็จ");
+    } finally {
+      showLoader(false);
+    }
+  }
+</script>
 </body>
 </html>
