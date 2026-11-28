@@ -346,7 +346,7 @@
     }
 
     .round-item.full {
-      opacity: 0.45;
+      opacity: 0.55;
       cursor: not-allowed;
       border-color: var(--danger);
     }
@@ -377,6 +377,69 @@
     .seat-badge.full {
       background: rgba(255, 77, 109, 0.2);
       color: var(--danger);
+    }
+
+    /* Visual Seat Chart & Progress Bar in Schedule View */
+    .schedule-card-visual {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .schedule-card-visual.full {
+      border-color: rgba(255, 77, 109, 0.45);
+      opacity: 0.75;
+    }
+
+    .seat-bar-wrap {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .seat-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .seat-icons-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .seat-dot {
+      font-size: 0.72rem;
+      text-align: center;
+      padding: 3px 0;
+      border-radius: 5px;
+    }
+
+    .seat-dot.avail {
+      background: rgba(118, 255, 3, 0.15);
+      color: var(--accent-green);
+    }
+
+    .seat-dot.taken {
+      background: rgba(255, 77, 109, 0.15);
+      color: rgba(255, 77, 109, 0.55);
+    }
+
+    .seat-legend {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
     }
 
     .warning-box {
@@ -442,7 +505,7 @@
       border-radius: 16px;
       padding: 16px;
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .summary-banner .big-num {
@@ -562,7 +625,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .stat-card {
@@ -574,6 +637,39 @@
 
     .stat-card h4 { font-size: 0.78rem; color: var(--text-muted); }
     .stat-card p { font-size: 1.5rem; font-weight: 700; color: var(--accent-green); }
+
+    /* Admin Upcoming Dates Chips */
+    .upcoming-dates-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .upcoming-date-item {
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .upcoming-date-item.active-date {
+      border: 1.5px solid var(--accent-green);
+      background: rgba(118, 255, 3, 0.14);
+    }
+
+    .days-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: rgba(255, 183, 3, 0.2);
+      color: var(--warning);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -699,6 +795,11 @@
       <div style="font-size:0.78rem; color:var(--accent-cyan);">ที่นั่งว่าง (จากทั้งหมด 12 รอบ รอบละ 12 ท่าน)</div>
     </div>
 
+    <div class="seat-legend">
+      <span><i class="fa-solid fa-chair" style="color:var(--accent-green);"></i> ที่นั่งว่าง</span>
+      <span><i class="fa-solid fa-user" style="color:var(--danger);"></i> จองแล้ว</span>
+    </div>
+
     <div class="rounds-grid" id="scheduleRoundsGrid"></div>
   </section>
 
@@ -728,795 +829,3 @@
 
     <div class="rules-content">
       <h3 style="margin-top:0; font-size:1.1rem; color:var(--accent-green);">FLYING CINEMA เกษตรอนาคต</h3>
-      <p>เปิดประสบการณ์บินเหนือท้องฟ้า สู่ เกษตรอนาคต สัมผัสประสบการณ์เสมือนจริงบนโดรนอากาศยาน ภาพยนตร์ประกอบเอฟเฟคพิเศษ ลม ละออง ควัน แสง เสียง ความยาว 8 นาที</p>
-
-      <h3>เตรียมตัวให้พร้อม....ก่อนเข้าใช้บริการ</h3>
-      <ul>
-        <li>ผู้เข้าชมต้องมีส่วนสูง <strong>ไม่น้อยกว่า 100 ซม.</strong></li>
-        <li>เด็กเล็กต้องอยู่ภายใต้การดูแลของผู้ปกครอง</li>
-        <li>จำกัดผู้เข้าชม ไม่เกิน 4-5 ท่านต่อแถว ทั้งนี้ขึ้นอยู่กับขนาดรูปร่างของผู้เข้าชม</li>
-      </ul>
-
-      <h3 class="danger-title">ห้าม!</h3>
-      <ul>
-        <li>ผู้ที่มีอาการ <strong>เมารถ เมาเรือ หรือไวต่อการเคลื่อนไหว</strong> หรือ ผู้ที่มีโรคหัวใจ ปวดหลัง กระดูกสันหลัง ความดันโลหิตสูง หญิงตั้งครรภ์</li>
-        <li>ผู้ที่มีปัญหาสุขภาพเกี่ยวกับระบบทางเดินหายใจ เช่น หอบหืด หรือภูมิแพ้ อาจเกิดความระคายเคืองจากเอฟเฟคควันได้</li>
-        <li>ห้ามนำสิ่งของที่อาจจะหล่นได้เข้าไปด้านใน</li>
-      </ul>
-
-      <h3>ระหว่างการชมภาพยนตร์</h3>
-      <ul>
-        <li>กรุณานั่งประจำที่และคานล็อคนิรภัยรัดเรียบร้อยถูกต้องในลักษณะไม่สามารถลุกขึ้นยืนได้</li>
-        <li>ห้ามยื่นมือ แขน ศีรษะ หรืออวัยวะส่วนใดส่วนหนึ่งออกนอกตัวเครื่องเล่น</li>
-        <li>ปฏิบัติตามคำแนะนำของเจ้าหน้าที่อย่างเคร่งครัด</li>
-      </ul>
-
-      <h3>หากต้องการหยุดการชม</h3>
-      <ul>
-        <li>หากไม่สามารถนั่งชมต่อได้ หรือรู้สึกไม่สบายให้ยกมือทั้งสองข้างและไขว้เป็นรูปตัว <strong>“X”</strong></li>
-        <li>หากมีเหตุฉุกเฉิน เช่น ฟ้าผ่า, ไฟดับ หรือผู้โดยสารตื่นตระหนก เจ้าหน้าที่จะลดระดับการเคลื่อนไหวและหยุดเครื่องเล่น</li>
-      </ul>
-
-      <p style="margin-top:12px; color:var(--warning); font-weight:500; text-align:center;">
-        เพื่อความปลอดภัยของผู้เข้าชมทุกท่าน กรุณาปฏิบัติตามข้อกำหนดอย่างเคร่งครัด
-      </p>
-    </div>
-  </section>
-
-  <!-- ADMIN VIEW -->
-  <section id="view-admin" class="view-section">
-    <div class="sub-header">
-      <button type="button" class="btn-back" data-back="home"><i class="fa-solid fa-arrow-left"></i></button>
-      <h2>ระบบจัดการแอดมิน</h2>
-    </div>
-
-    <div class="admin-stats">
-      <div class="stat-card">
-        <h4>ยอดจองทั้งหมด (วันนี้)</h4>
-        <p id="adminTotalBooked">0</p>
-      </div>
-      <div class="stat-card">
-        <h4>เข้าชมจริง (สแกนแล้ว)</h4>
-        <p id="adminCheckedIn" style="color:var(--accent-cyan);">0</p>
-      </div>
-    </div>
-
-    <div class="visitor-card">
-      <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--accent-cyan);">
-        <i class="fa-solid fa-qrcode"></i> สแกน QR Code / ยืนยันเข้าชมจริง
-      </h3>
-      <div id="qr-reader" style="width:100%; margin-bottom:10px; border-radius:10px; overflow:hidden;"></div>
-      <button type="button" class="btn-add-visitor" id="btnStartScan" style="margin-bottom:8px;">
-        <i class="fa-solid fa-camera"></i> เปิดกล้องสแกน QR Code
-      </button>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="manualTicketId" class="form-control" placeholder="หรือพิมพ์รหัสบัตร เช่น FC-123456">
-        <button type="button" class="btn-primary" id="btnManualCheckIn" style="width:auto; padding:0 14px;">ยืนยัน</button>
-      </div>
-      <div id="adminCheckInStatus" class="inline-status"></div>
-    </div>
-
-    <div class="visitor-card">
-      <h3 style="font-size:0.95rem; margin-bottom:10px; color:var(--warning);">
-        <i class="fa-solid fa-paper-plane"></i> ส่งข้อความแจ้งเตือนส่วนตัวหาผู้จอง
-      </h3>
-      <div class="form-group">
-        <input type="text" id="adminTargetContact" class="form-control" placeholder="ระบุเบอร์โทร / ช่องทางติดต่อผู้จอง">
-      </div>
-      <div class="form-group">
-        <textarea id="adminMsgText" class="form-control" rows="2" placeholder="พิมพ์ข้อความแจ้งเตือน เช่น รอบฉายใกล้เริ่มแล้ว กรุณามาหน้าโรงภาพยนตร์"></textarea>
-      </div>
-      <button type="button" class="btn-primary" id="btnAdminSendMsg" style="background:var(--warning); color:#000;">ส่งข้อความแจ้งเตือน</button>
-      <div id="adminMsgStatus" class="inline-status"></div>
-    </div>
-
-    <h3 style="font-size:0.95rem; margin:12px 0 8px;">รายชื่อผู้จองวันนี้</h3>
-    <div id="adminBookingList"></div>
-  </section>
-</div>
-
-<!-- Inbox Modal -->
-<div class="modal-overlay" id="inboxModal">
-  <div class="modal-box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="font-size:1.05rem; color:var(--accent-cyan);"><i class="fa-solid fa-envelope-open-text"></i> ข้อความจากแอดมิน</h3>
-      <button type="button" id="btnCloseInbox" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">&times;</button>
-    </div>
-    <div id="inboxMessagesList"></div>
-  </div>
-</div>
-
-<!-- Admin Login Modal -->
-<div class="modal-overlay" id="adminLoginModal">
-  <div class="modal-box">
-    <h3 style="margin-bottom:12px;">เข้าสู่ระบบแอดมิน</h3>
-    <input type="password" id="adminPinInput" class="form-control" placeholder="กรอกรหัสผ่านแอดมิน (รหัสเริ่มต้น: 1234)" style="margin-bottom:12px;">
-    <div style="display:flex; gap:8px;">
-      <button type="button" class="btn-primary" id="btnVerifyAdmin">เข้าสู่ระบบ</button>
-      <button type="button" class="btn-admin" id="btnCancelAdmin">ยกเลิก</button>
-    </div>
-    <div id="adminLoginStatus" class="inline-status"></div>
-  </div>
-</div>
-
-<script>
-(function() {
-  var GAS_URL = "https://script.google.com/macros/s/AKfycbw0nicKXd5mltM-Y94JfQMoCClugc37ydTQ7V461ZrF-JMuuxnLXsmOznx7w-BwkGxQ/exec";
-  var ADMIN_PIN = "1234";
-  var MAX_SEATS_PER_ROUND = 12;
-
-  var ROUNDS = [
-    "รอบที่ 1 เวลา 09.00 น.",
-    "รอบที่ 2 เวลา 09.30 น.",
-    "รอบที่ 3 เวลา 10.00 น.",
-    "รอบที่ 4 เวลา 10.30 น.",
-    "รอบที่ 5 เวลา 11.00 น.",
-    "รอบที่ 6 เวลา 11.30 น.",
-    "รอบที่ 7 เวลา 13.00 น.",
-    "รอบที่ 8 เวลา 13.30 น.",
-    "รอบที่ 9 เวลา 14.00 น.",
-    "รอบที่ 10 เวลา 14.30 น.",
-    "รอบที่ 11 เวลา 15.00 น.",
-    "รอบที่ 12 เวลา 15.30 น."
-  ];
-
-  var allBookings = [];
-  var allMessages = [];
-  var selectedRound = "";
-  var html5QrcodeScanner = null;
-
-  function getTodayStr() {
-    var d = new Date();
-    var m = ("0" + (d.getMonth() + 1)).slice(-2);
-    var day = ("0" + d.getDate()).slice(-2);
-    return d.getFullYear() + "-" + m + "-" + day;
-  }
-
-  var todayStr = getTodayStr();
-
-  function byId(id) {
-    return document.getElementById(id);
-  }
-
-  function setStatus(boxId, msg, type) {
-    var box = byId(boxId);
-    if (!box) return;
-    if (!msg) {
-      box.className = "inline-status";
-      box.innerText = "";
-      return;
-    }
-    box.className = "inline-status " + (type || "info");
-    box.innerText = msg;
-  }
-
-  function getLocalBookings() {
-    try {
-      return JSON.parse(localStorage.getItem("fc_bookings_v2") || "[]");
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveLocalBookings(list) {
-    try {
-      localStorage.setItem("fc_bookings_v2", JSON.stringify(list));
-    } catch (e) {}
-  }
-
-  function getLocalMessages() {
-    try {
-      return JSON.parse(localStorage.getItem("fc_messages_v2") || "[]");
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveLocalMessages(list) {
-    try {
-      localStorage.setItem("fc_messages_v2", JSON.stringify(list));
-    } catch (e) {}
-  }
-
-  function showView(viewName) {
-    var sections = document.querySelectorAll(".view-section");
-    for (var i = 0; i < sections.length; i++) {
-      sections[i].classList.remove("active");
-    }
-    var target = byId("view-" + viewName);
-    if (target) target.classList.add("active");
-    window.scrollTo(0, 0);
-
-    if (viewName === "book") {
-      setStatus("bookingStatusBox", "");
-      renderBookingRounds();
-    } else if (viewName === "schedule") {
-      renderScheduleView();
-    } else if (viewName === "tickets") {
-      renderMyTickets();
-    } else if (viewName === "admin") {
-      renderAdminDashboard();
-    }
-  }
-
-  function sendToGoogleSheet(payload) {
-    if (!GAS_URL || GAS_URL.indexOf("https://script.google.com/") !== 0) return;
-    try {
-      fetch(GAS_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      }).catch(function() {});
-    } catch (e) {}
-  }
-
-  function syncFromGoogleSheet(callback) {
-    var localB = getLocalBookings();
-    var localM = getLocalMessages();
-    allBookings = localB;
-    allMessages = localM;
-
-    if (!GAS_URL || GAS_URL.indexOf("https://script.google.com/") !== 0) {
-      if (callback) callback();
-      return;
-    }
-
-    fetch(GAS_URL + "?action=getData&t=" + Date.now())
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        if (data && data.status === "success") {
-          var sheetB = data.bookings || [];
-          var map = {};
-          for (var i = 0; i < sheetB.length; i++) {
-            map[sheetB[i].ticketId] = sheetB[i];
-          }
-          for (var j = 0; j < localB.length; j++) {
-            if (!map[localB[j].ticketId]) {
-              map[localB[j].ticketId] = localB[j];
-            } else if (localB[j].status === "CANCELLED") {
-              map[localB[j].ticketId].status = "CANCELLED";
-            }
-          }
-          var merged = [];
-          for (var k in map) {
-            if (map.hasOwnProperty(k)) merged.push(map[k]);
-          }
-          allBookings = merged;
-          if (data.messages && data.messages.length > 0) {
-            allMessages = data.messages;
-          }
-        }
-        if (callback) callback();
-      })
-      .catch(function() {
-        if (callback) callback();
-      });
-  }
-
-  function getRemainingSeats(date, round) {
-    var count = 0;
-    for (var i = 0; i < allBookings.length; i++) {
-      var b = allBookings[i];
-      if (b.date === date && b.round === round && b.status === "CONFIRMED") {
-        count++;
-      }
-    }
-    return Math.max(0, MAX_SEATS_PER_ROUND - count);
-  }
-
-  function renderBookingRounds() {
-    var dateInput = byId("bookDate");
-    var grid = byId("bookingRoundsGrid");
-    if (!grid) return;
-
-    var date = (dateInput && dateInput.value) ? dateInput.value : todayStr;
-    grid.innerHTML = "";
-
-    for (var i = 0; i < ROUNDS.length; i++) {
-      (function(round) {
-        var rem = getRemainingSeats(date, round);
-        var isFull = rem === 0;
-        var isSelected = (selectedRound === round && !isFull);
-
-        var badgeClass = "";
-        if (isFull) badgeClass = "full";
-        else if (rem <= 4) badgeClass = "low";
-
-        var div = document.createElement("div");
-        div.className = "round-item" + (isFull ? " full" : "") + (isSelected ? " selected" : "");
-        div.innerHTML =
-          '<div class="round-title">' + round + '</div>' +
-          '<div class="seat-badge ' + badgeClass + '">' +
-            '<i class="fa-solid fa-chair"></i> ' + (isFull ? "เต็มแล้ว" : "เหลือ " + rem + "/12 ที่นั่ง") +
-          '</div>';
-
-        if (!isFull) {
-          div.addEventListener("click", function() {
-            selectedRound = round;
-            setStatus("bookingStatusBox", "");
-            renderBookingRounds();
-          });
-        }
-        grid.appendChild(div);
-      })(ROUNDS[i]);
-    }
-  }
-
-  function addVisitorField() {
-    var container = byId("visitorsContainer");
-    if (!container) return;
-    var count = container.children.length + 1;
-    if (count > 12) {
-      setStatus("bookingStatusBox", "จองได้สูงสุด 12 ท่านต่อรอบ", "error");
-      return;
-    }
-
-    var div = document.createElement("div");
-    div.className = "visitor-card";
-    div.innerHTML =
-      '<div class="visitor-card-header">' +
-        '<span>ผู้เข้าชมคนที่ ' + count + ' (1 คน / 1 บัตรเข้าชม)</span>' +
-        '<button type="button" class="btn-remove-visitor"><i class="fa-solid fa-trash"></i> ลบ</button>' +
-      '</div>' +
-      '<div class="visitor-row">' +
-        '<input type="text" class="form-control v-name" placeholder="ชื่อ - นามสกุล *">' +
-        '<input type="number" class="form-control v-age" placeholder="อายุ (ปี) *" min="1" max="120">' +
-      '</div>';
-
-    var delBtn = div.querySelector(".btn-remove-visitor");
-    delBtn.addEventListener("click", function() {
-      div.remove();
-    });
-
-    container.appendChild(div);
-  }
-
-  function handleBookingSubmit() {
-    var dateEl = byId("bookDate");
-    var contactEl = byId("bookContact");
-    var date = dateEl ? dateEl.value : todayStr;
-    var contact = contactEl ? contactEl.value.trim() : "";
-
-    if (!date) {
-      setStatus("bookingStatusBox", "กรุณาเลือกวันที่เข้าชม", "error");
-      return;
-    }
-    if (!selectedRound) {
-      setStatus("bookingStatusBox", "กรุณากดเลือกรอบเวลาด้านบน (ให้ขึ้นกรอบสีเขียว) ก่อนกดยืนยัน", "error");
-      return;
-    }
-    if (!contact) {
-      setStatus("bookingStatusBox", "กรุณากรอกช่องทางติดต่อ (เบอร์โทรศัพท์ หรือ Line ID)", "error");
-      return;
-    }
-
-    var visitorCards = document.querySelectorAll("#visitorsContainer .visitor-card");
-    var visitors = [];
-    for (var i = 0; i < visitorCards.length; i++) {
-      var nameEl = visitorCards[i].querySelector(".v-name");
-      var ageEl = visitorCards[i].querySelector(".v-age");
-      var name = nameEl ? nameEl.value.trim() : "";
-      var age = ageEl ? ageEl.value.trim() : "";
-      if (!name || !age) {
-        setStatus("bookingStatusBox", "กรุณากรอกชื่อ-นามสกุล และอายุของผู้เข้าชมให้ครบทุกท่าน", "error");
-        return;
-      }
-      visitors.push({ name: name, age: age });
-    }
-
-    var rem = getRemainingSeats(date, selectedRound);
-    if (visitors.length > rem) {
-      setStatus("bookingStatusBox", "ขออภัย รอบนี้เหลือที่นั่งเพียง " + rem + " ที่นั่ง", "error");
-      return;
-    }
-
-    setStatus("bookingStatusBox", "กำลังสร้างบัตร E-Ticket กรุณารอสักครู่...", "info");
-
-    try {
-      localStorage.setItem("my_contact", contact);
-    } catch (e) {}
-
-    var newTickets = [];
-    for (var j = 0; j < visitors.length; j++) {
-      var randId = "FC-" + Math.floor(100000 + Math.random() * 900000);
-      newTickets.push({
-        ticketId: randId,
-        date: date,
-        round: selectedRound,
-        name: visitors[j].name,
-        age: visitors[j].age,
-        contact: contact,
-        status: "CONFIRMED",
-        checkedIn: false
-      });
-    }
-
-    var currentLocal = getLocalBookings();
-    var updatedLocal = currentLocal.concat(newTickets);
-    saveLocalBookings(updatedLocal);
-    allBookings = allBookings.concat(newTickets);
-
-    sendToGoogleSheet({
-      action: "book",
-      date: date,
-      round: selectedRound,
-      contact: contact,
-      visitors: visitors
-    });
-
-    selectedRound = "";
-    var searchInput = byId("searchContactInput");
-    if (searchInput) searchInput.value = contact;
-
-    setStatus("ticketSuccessBanner", "จองเข้าชมสำเร็จ! ออกบัตร E-Ticket จำนวน " + newTickets.length + " ใบเรียบร้อยแล้ว", "success");
-    showView("tickets");
-    checkUserMessages();
-  }
-
-  function renderScheduleView() {
-    var dateEl = byId("scheduleDate");
-    var grid = byId("scheduleRoundsGrid");
-    if (!grid) return;
-
-    var date = (dateEl && dateEl.value) ? dateEl.value : todayStr;
-    grid.innerHTML = "";
-    var totalRem = 0;
-
-    for (var i = 0; i < ROUNDS.length; i++) {
-      var round = ROUNDS[i];
-      var rem = getRemainingSeats(date, round);
-      totalRem += rem;
-      var isFull = rem === 0;
-
-      var badgeClass = "";
-      if (isFull) badgeClass = "full";
-      else if (rem <= 4) badgeClass = "low";
-
-      var div = document.createElement("div");
-      div.className = "round-item" + (isFull ? " full" : "");
-      div.innerHTML =
-        '<div class="round-title">' + round + '</div>' +
-        '<div class="seat-badge ' + badgeClass + '">' +
-          '<i class="fa-solid fa-user-group"></i> ' + (isFull ? "เต็ม (0/12)" : "ว่าง " + rem + " / 12 ที่นั่ง") +
-        '</div>';
-      grid.appendChild(div);
-    }
-
-    var totalEl = byId("totalRemainingSeats");
-    if (totalEl) totalEl.innerText = totalRem + " / " + (ROUNDS.length * MAX_SEATS_PER_ROUND);
-  }
-
-  function renderMyTickets() {
-    var savedContact = "";
-    try {
-      savedContact = localStorage.getItem("my_contact") || "";
-    } catch (e) {}
-
-    var inputEl = byId("searchContactInput");
-    if (inputEl && !inputEl.value && savedContact) {
-      inputEl.value = savedContact;
-    }
-
-    var searchVal = inputEl ? inputEl.value.trim() : "";
-    var container = byId("myTicketsContainer");
-    if (!container) return;
-    container.innerHTML = "";
-
-    if (!searchVal) {
-      container.innerHTML = '<p style="text-align:center; color:var(--text-muted); margin-top:20px;">กรุณากรอกเบอร์โทรศัพท์หรือช่องทางติดต่อที่ใช้จอง เพื่อแสดงบัตรของคุณ</p>';
-      return;
-    }
-
-    var myTickets = [];
-    for (var i = 0; i < allBookings.length; i++) {
-      var b = allBookings[i];
-      if (String(b.contact).trim() === searchVal && b.status === "CONFIRMED") {
-        myTickets.push(b);
-      }
-    }
-
-    if (myTickets.length === 0) {
-      container.innerHTML = '<p style="text-align:center; color:var(--text-muted); margin-top:20px;">ไม่พบบัตรเข้าชมที่ใช้งานได้สำหรับข้อมูลนี้</p>';
-      return;
-    }
-
-    for (var j = 0; j < myTickets.length; j++) {
-      (function(t) {
-        var card = document.createElement("div");
-        card.className = "eticket";
-        card.innerHTML =
-          '<div class="eticket-header">' +
-            '<div>' +
-              '<div style="font-size:0.75rem; color:var(--accent-cyan);">FLYING CINEMA 5D</div>' +
-              '<div style="font-weight:700;">เกษตรอนาคต</div>' +
-            '</div>' +
-            '<div style="text-align:right;">' +
-              '<span style="background:var(--accent-green); color:#000; padding:2px 8px; border-radius:8px; font-size:0.75rem; font-weight:700;">' +
-                (t.checkedIn ? "เช็กอินแล้ว" : "E-TICKET") +
-              '</span>' +
-            '</div>' +
-          '</div>' +
-          '<div class="eticket-body">' +
-            '<div class="eticket-info">' +
-              '<p><strong>รหัสบัตร:</strong> ' + t.ticketId + '</p>' +
-              '<p><strong>ผู้เข้าชม:</strong> ' + t.name + ' (อายุ ' + t.age + ' ปี)</p>' +
-              '<p><strong>วันที่เข้าชม:</strong> ' + t.date + '</p>' +
-              '<p><strong>รอบเวลา:</strong> ' + t.round + '</p>' +
-            '</div>' +
-          '</div>' +
-          '<div class="eticket-notice">' +
-            'โปรดยืนยันเข้าชมต่อเจ้าหน้าที่หน้าโรงภาพยนตร์ ภายใน 20 นาที ก่อนรอบเวลา' +
-          '</div>' +
-          '<div class="eticket-qr">' +
-            '<div id="qr-' + t.ticketId + '"></div>' +
-            '<small style="margin-top:6px; color:#555;">แสดง QR Code นี้ให้เจ้าหน้าที่สแกน</small>' +
-          '</div>' +
-          (!t.checkedIn ? '<button type="button" class="btn-cancel-ticket">ยกเลิกบัตรใบนี้</button>' : '');
-
-        container.appendChild(card);
-
-        var qrTarget = byId("qr-" + t.ticketId);
-        if (qrTarget && typeof QRCode !== "undefined") {
-          new QRCode(qrTarget, {
-            text: t.ticketId,
-            width: 130,
-            height: 130
-          });
-        }
-
-        var cancelBtn = card.querySelector(".btn-cancel-ticket");
-        if (cancelBtn) {
-          cancelBtn.addEventListener("click", function() {
-            if (cancelBtn.dataset.confirming !== "1") {
-              cancelBtn.dataset.confirming = "1";
-              cancelBtn.innerText = "กดอีกครั้งเพื่อยืนยันการยกเลิกบัตร";
-              cancelBtn.style.background = "#b5179e";
-              return;
-            }
-            var localB = getLocalBookings();
-            for (var k = 0; k < localB.length; k++) {
-              if (localB[k].ticketId === t.ticketId) localB[k].status = "CANCELLED";
-            }
-            saveLocalBookings(localB);
-            for (var m = 0; m < allBookings.length; m++) {
-              if (allBookings[m].ticketId === t.ticketId) allBookings[m].status = "CANCELLED";
-            }
-            sendToGoogleSheet({ action: "cancel", ticketId: t.ticketId });
-            setStatus("ticketSuccessBanner", "ยกเลิกบัตร " + t.ticketId + " และคืนที่นั่งแล้ว", "info");
-            renderMyTickets();
-          });
-        }
-      })(myTickets[j]);
-    }
-  }
-
-  function checkUserMessages() {
-    var myContact = "";
-    try { myContact = localStorage.getItem("my_contact") || ""; } catch (e) {}
-    var bellBtn = byId("msgBellBtn");
-    if (!bellBtn) return;
-
-    if (!myContact) {
-      bellBtn.style.display = "none";
-      return;
-    }
-
-    var count = 0;
-    for (var i = 0; i < allMessages.length; i++) {
-      if (String(allMessages[i].targetContact).trim() === myContact) count++;
-    }
-
-    if (count > 0) {
-      bellBtn.style.display = "flex";
-      var badge = byId("msgCountBadge");
-      if (badge) badge.innerText = count;
-    } else {
-      bellBtn.style.display = "none";
-    }
-  }
-
-  function renderAdminDashboard() {
-    var todayList = [];
-    var checkedInCount = 0;
-    for (var i = 0; i < allBookings.length; i++) {
-      var b = allBookings[i];
-      if (b.date === todayStr && b.status === "CONFIRMED") {
-        todayList.push(b);
-        if (b.checkedIn) checkedInCount++;
-      }
-    }
-
-    var totalEl = byId("adminTotalBooked");
-    var checkedEl = byId("adminCheckedIn");
-    if (totalEl) totalEl.innerText = todayList.length;
-    if (checkedEl) checkedEl.innerText = checkedInCount;
-
-    var listEl = byId("adminBookingList");
-    if (!listEl) return;
-    listEl.innerHTML = "";
-
-    if (todayList.length === 0) {
-      listEl.innerHTML = '<p style="color:var(--text-muted); font-size:0.85rem;">ยังไม่มีรายการจองวันนี้</p>';
-      return;
-    }
-
-    for (var j = 0; j < todayList.length; j++) {
-      (function(b) {
-        var row = document.createElement("div");
-        row.className = "visitor-card";
-        row.style.display = "flex";
-        row.style.justifyContent = "space-between";
-        row.style.alignItems = "center";
-        row.innerHTML =
-          '<div>' +
-            '<div style="font-weight:600; font-size:0.9rem;">' + b.name + ' (' + b.age + ' ปี)</div>' +
-            '<div style="font-size:0.75rem; color:var(--accent-cyan);">' + b.round + ' | รหัส: ' + b.ticketId + '</div>' +
-            '<div style="font-size:0.75rem; color:var(--text-muted);">ติดต่อ: ' + b.contact + '</div>' +
-          '</div>' +
-          '<div>' +
-            (b.checkedIn
-              ? '<span style="color:var(--accent-green); font-size:0.8rem; font-weight:bold;"><i class="fa-solid fa-circle-check"></i> เข้าชมแล้ว</span>'
-              : '<button type="button" class="btn-admin btn-row-checkin" style="font-size:0.75rem;">เช็กอิน</button>') +
-          '</div>';
-
-        var btn = row.querySelector(".btn-row-checkin");
-        if (btn) {
-          btn.addEventListener("click", function() {
-            doAdminCheckIn(b.ticketId);
-          });
-        }
-        listEl.appendChild(row);
-      })(todayList[j]);
-    }
-  }
-
-  function doAdminCheckIn(ticketId) {
-    if (!ticketId) {
-      setStatus("adminCheckInStatus", "กรุณาระบุรหัสบัตร", "error");
-      return;
-    }
-    var localB = getLocalBookings();
-    for (var i = 0; i < localB.length; i++) {
-      if (localB[i].ticketId === ticketId) localB[i].checkedIn = true;
-    }
-    saveLocalBookings(localB);
-    for (var j = 0; j < allBookings.length; j++) {
-      if (allBookings[j].ticketId === ticketId) allBookings[j].checkedIn = true;
-    }
-    sendToGoogleSheet({ action: "checkin", ticketId: ticketId });
-    setStatus("adminCheckInStatus", "เช็กอินบัตร " + ticketId + " เรียบร้อยแล้ว!", "success");
-    var manualInput = byId("manualTicketId");
-    if (manualInput) manualInput.value = "";
-    renderAdminDashboard();
-  }
-
-  document.addEventListener("DOMContentLoaded", function() {
-    var bookDate = byId("bookDate");
-    var scheduleDate = byId("scheduleDate");
-    if (bookDate && !bookDate.value) bookDate.value = todayStr;
-    if (scheduleDate && !scheduleDate.value) scheduleDate.value = todayStr;
-
-    if (bookDate) bookDate.addEventListener("change", renderBookingRounds);
-    if (scheduleDate) scheduleDate.addEventListener("change", renderScheduleView);
-
-    byId("navHomeBrand").addEventListener("click", function() { showView("home"); });
-    byId("menuBook").addEventListener("click", function() { showView("book"); });
-    byId("menuSchedule").addEventListener("click", function() { showView("schedule"); });
-    byId("menuTickets").addEventListener("click", function() {
-      setStatus("ticketSuccessBanner", "");
-      showView("tickets");
-    });
-    byId("menuRules").addEventListener("click", function() { showView("rules"); });
-
-    var backBtns = document.querySelectorAll("[data-back]");
-    for (var i = 0; i < backBtns.length; i++) {
-      backBtns[i].addEventListener("click", function() {
-        showView(this.getAttribute("data-back"));
-      });
-    }
-
-    byId("btnAddVisitor").addEventListener("click", addVisitorField);
-    byId("btnSubmitBooking").addEventListener("click", handleBookingSubmit);
-
-    byId("btnSearchTickets").addEventListener("click", function() {
-      var val = byId("searchContactInput").value.trim();
-      if (val) {
-        try { localStorage.setItem("my_contact", val); } catch (e) {}
-        checkUserMessages();
-      }
-      setStatus("ticketSuccessBanner", "");
-      renderMyTickets();
-    });
-
-    byId("btnOpenAdmin").addEventListener("click", function() {
-      setStatus("adminLoginStatus", "");
-      byId("adminLoginModal").classList.add("active");
-    });
-
-    byId("btnCancelAdmin").addEventListener("click", function() {
-      byId("adminLoginModal").classList.remove("active");
-    });
-
-    byId("btnVerifyAdmin").addEventListener("click", function() {
-      var pin = byId("adminPinInput").value;
-      if (pin === ADMIN_PIN) {
-        byId("adminLoginModal").classList.remove("active");
-        byId("adminPinInput").value = "";
-        showView("admin");
-      } else {
-        setStatus("adminLoginStatus", "รหัสผ่านไม่ถูกต้อง", "error");
-      }
-    });
-
-    byId("btnManualCheckIn").addEventListener("click", function() {
-      doAdminCheckIn(byId("manualTicketId").value.trim());
-    });
-
-    byId("btnStartScan").addEventListener("click", function() {
-      if (typeof Html5Qrcode === "undefined") {
-        setStatus("adminCheckInStatus", "อุปกรณ์ไม่รองรับกล้องสแกน กรุณากรอกรหัสบัตรแทน", "error");
-        return;
-      }
-      html5QrcodeScanner = new Html5Qrcode("qr-reader");
-      html5QrcodeScanner.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 220, height: 220 } },
-        function(decodedText) {
-          html5QrcodeScanner.stop();
-          doAdminCheckIn(decodedText);
-        },
-        function() {}
-      ).catch(function() {
-        setStatus("adminCheckInStatus", "ไม่สามารถเปิดกล้องได้ (แนะนำให้เปิดผ่าน Safari หรือ Chrome)", "error");
-      });
-    });
-
-    byId("btnAdminSendMsg").addEventListener("click", function() {
-      var target = byId("adminTargetContact").value.trim();
-      var msg = byId("adminMsgText").value.trim();
-      if (!target || !msg) {
-        setStatus("adminMsgStatus", "กรุณากรอกช่องทางติดต่อและข้อความ", "error");
-        return;
-      }
-      var list = getLocalMessages();
-      var item = { targetContact: target, message: msg, timestamp: new Date().toISOString() };
-      list.push(item);
-      saveLocalMessages(list);
-      allMessages.push(item);
-      sendToGoogleSheet({ action: "sendMessage", targetContact: target, message: msg });
-      byId("adminMsgText").value = "";
-      checkUserMessages();
-      setStatus("adminMsgStatus", "ส่งข้อความแจ้งเตือนส่วนตัวเรียบร้อย!", "success");
-    });
-
-    byId("msgBellBtn").addEventListener("click", function() {
-      var myContact = "";
-      try { myContact = localStorage.getItem("my_contact") || ""; } catch (e) {}
-      var listEl = byId("inboxMessagesList");
-      var html = "";
-      for (var k = 0; k < allMessages.length; k++) {
-        if (String(allMessages[k].targetContact).trim() === myContact) {
-          html += '<div style="background:var(--bg-card); padding:12px; border-radius:10px; margin-bottom:8px; border-left:3px solid var(--accent-cyan);">' +
-            '<div style="font-size:0.9rem;">' + allMessages[k].message + '</div>' +
-            '<div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">จากผู้ดูแลระบบ</div>' +
-          '</div>';
-        }
-      }
-      listEl.innerHTML = html;
-      byId("inboxModal").classList.add("active");
-    });
-
-    byId("btnCloseInbox").addEventListener("click", function() {
-      byId("inboxModal").classList.remove("active");
-    });
-
-    syncFromGoogleSheet(function() {
-      checkUserMessages();
-      renderBookingRounds();
-    });
-  });
-})();
-</script>
-</body>
-</html>
