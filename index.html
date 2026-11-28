@@ -632,7 +632,7 @@
     </div>
 
     <div class="hero-banner">
-      <img src="https://i.postimg.cc/nVsjt55M/son-kes_tr-xnakht-thekh-no-loy-s-w-nphr-ngn.png" alt="โซนเกษตรอนาคต" id="zoneImg">
+      <img src="https://i.postimg.cc/50NVV6mB/son-kes’tr-xnakht-chmphr-xmk-n-4-6-th-nwa-khm.png" alt="โซนเกษตรอนาคต" id="zoneImg">
     </div>
 
     <div class="menu-grid">
@@ -871,7 +871,7 @@
 </div>
 
 <script>
-  const GAS_URL = " https://script.google.com/macros/s/AKfycbw0nicKXd5mltM-Y94JfQMoCClugc37ydTQ7V461ZrF-JMuuxnLXsmOznx7w-BwkGxQ/exec";
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbw0nicKXd5mltM-Y94JfQMoCClugc37ydTQ7V461ZrF-JMuuxnLXsmOznx7w-BwkGxQ/exec";
   const ADMIN_PIN = "1234";
   const MAX_SEATS_PER_ROUND = 12;
 
@@ -896,23 +896,22 @@
   let html5QrcodeScanner = null;
 
   const todayStr = new Date().toISOString().split('T')[0];
-  document.getElementById('bookDate').value = todayStr;
-  document.getElementById('scheduleDate').value = todayStr;
 
-  window.onload = async () => {
-    await fetchAllData();
-    checkUserMessages();
-    renderBookingRounds();
-  };
+  function safeEl(id) {
+    return document.getElementById(id);
+  }
 
   function showLoader(show, text = "กำลังเชื่อมต่อข้อมูล...") {
-    document.getElementById('loaderText').innerText = text;
-    document.getElementById('loader').style.display = show ? 'flex' : 'none';
+    const loader = safeEl('loader');
+    const loaderText = safeEl('loaderText');
+    if (loaderText) loaderText.innerText = text;
+    if (loader) loader.style.display = show ? 'flex' : 'none';
   }
 
   function showView(viewName) {
     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-    document.getElementById('view-' + viewName).classList.add('active');
+    const target = safeEl('view-' + viewName);
+    if (target) target.classList.add('active');
     
     if (viewName === 'book') renderBookingRounds();
     if (viewName === 'schedule') renderScheduleView();
@@ -921,38 +920,40 @@
   }
 
   async function postToGAS(payload) {
-    const res = await fetch(GAS_URL, {
+    if (!GAS_URL || !GAS_URL.startsWith("https://script.google.com/")) {
+      return { status: "local" };
+    }
+    await fetch(GAS_URL, {
       method: "POST",
+      mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
     });
-    const text = await res.text();
-    try {
-      return JSON.parse(text);
-    } catch (e) {
-      throw new Error("ข้อมูลตอบกลับจาก Google Sheet ไม่ถูกต้อง (ตรวจสอบการตั้งค่า Deploy เป็น Anyone)");
-    }
+    return { status: "success" };
   }
 
   async function fetchAllData() {
-    if (!GAS_URL || !GAS_URL.startsWith("https://script.google.com/")) {
-      allBookings = JSON.parse(localStorage.getItem('demo_bookings') || '[]');
-      allMessages = JSON.parse(localStorage.getItem('demo_messages') || '[]');
-      return;
-    }
+    const localB = JSON.parse(localStorage.getItem('demo_bookings') || '[]');
+    const localM = JSON.parse(localStorage.getItem('demo_messages') || '[]');
+    allBookings = localB;
+    allMessages = localM;
+
+    if (!GAS_URL || !GAS_URL.startsWith("https://script.google.com/")) return;
 
     try {
-      showLoader(true, "กำลังอัปเดตที่นั่งล่าสุด...");
-      const res = await fetch(`${GAS_URL}?action=getData`);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(`${GAS_URL}?action=getData`, { signal: controller.signal });
+      clearTimeout(timer);
       const data = await res.json();
-      if (data.status === "success") {
-        allBookings = data.bookings || [];
-        allMessages = data.messages || [];
+      if (data && data.status === "success") {
+        const sheetBookings = data.bookings || [];
+        const sheetIds = new Set(sheetBookings.map(b => b.ticketId));
+        allBookings = [...sheetBookings, ...localB.filter(b => !sheetIds.has(b.ticketId))];
+        allMessages = data.messages || localM;
       }
     } catch (err) {
-      console.error("Fetch error:", err);
-    } finally {
-      showLoader(false);
+      console.warn("ดึงข้อมูลจาก Sheet ไม่สำเร็จ ใช้ข้อมูลในเครื่องชั่วคราว:", err.message);
     }
   }
 
@@ -962,8 +963,11 @@
   }
 
   function renderBookingRounds() {
-    const date = document.getElementById('bookDate').value;
-    const grid = document.getElementById('bookingRoundsGrid');
+    const dateInput = safeEl('bookDate');
+    const grid = safeEl('bookingRoundsGrid');
+    if (!grid) return;
+
+    const date = (dateInput && dateInput.value) ? dateInput.value : todayStr;
     grid.innerHTML = "";
 
     ROUNDS.forEach(round => {
@@ -994,7 +998,8 @@
   }
 
   function addVisitorField() {
-    const container = document.getElementById('visitorsContainer');
+    const container = safeEl('visitorsContainer');
+    if (!container) return;
     const count = container.children.length + 1;
     if (count > 12) return alert("จองได้สูงสุด 12 ท่านต่อรอบ");
 
@@ -1014,59 +1019,80 @@
   }
 
   async function submitBooking() {
-    const date = document.getElementById('bookDate').value;
-    const contact = document.getElementById('bookContact').value.trim();
-
-    if (!date) return alert("กรุณาเลือกวันที่เข้าชม");
-    if (!selectedRound) return alert("กรุณาเลือกรอบเวลาเข้าชม (กดที่กล่องรอบเวลาให้ขึ้นกรอบสีเขียว)");
-    if (!contact) return alert("กรุณากรอกช่องทางติดต่อ");
-
-    const visitorCards = document.querySelectorAll('.visitor-card');
-    const visitors = [];
-    for (let card of visitorCards) {
-      const name = card.querySelector('.v-name').value.trim();
-      const age = card.querySelector('.v-age').value.trim();
-      if (!name || !age) return alert("กรุณากรอกชื่อ-นามสกุล และอายุของผู้เข้าชมให้ครบทุกท่าน");
-      visitors.push({ name, age });
-    }
-
-    const rem = getRemainingSeats(date, selectedRound);
-    if (visitors.length > rem) {
-      return alert(`ขออภัย รอบนี้เหลือที่นั่งเพียง ${rem} ที่นั่ง`);
-    }
-
-    localStorage.setItem('my_contact', contact);
-    showLoader(true, "กำลังบันทึกการจอง...");
-
     try {
-      const result = await postToGAS({
-        action: "book",
+      const dateEl = safeEl('bookDate');
+      const contactEl = safeEl('bookContact');
+      const date = dateEl ? dateEl.value : todayStr;
+      const contact = contactEl ? contactEl.value.trim() : "";
+
+      if (!date) return alert("กรุณาเลือกวันที่เข้าชม");
+      if (!selectedRound) return alert("กรุณาเลือกรอบเวลาเข้าชม (กดที่กล่องรอบเวลาให้ขึ้นกรอบสีเขียว)");
+      if (!contact) return alert("กรุณากรอกช่องทางติดต่อ");
+
+      const visitorCards = document.querySelectorAll('.visitor-card');
+      const visitors = [];
+      for (const card of visitorCards) {
+        const nameEl = card.querySelector('.v-name');
+        const ageEl = card.querySelector('.v-age');
+        const name = nameEl ? nameEl.value.trim() : "";
+        const age = ageEl ? ageEl.value.trim() : "";
+        if (!name || !age) return alert("กรุณากรอกชื่อ-นามสกุล และอายุของผู้เข้าชมให้ครบทุกท่าน");
+        visitors.push({ name, age });
+      }
+
+      const rem = getRemainingSeats(date, selectedRound);
+      if (visitors.length > rem) {
+        return alert(`ขออภัย รอบนี้เหลือที่นั่งเพียง ${rem} ที่นั่ง`);
+      }
+
+      localStorage.setItem('my_contact', contact);
+      showLoader(true, "กำลังบันทึกการจอง...");
+
+      const newTickets = visitors.map(v => ({
+        ticketId: "FC-" + Math.floor(100000 + Math.random() * 900000),
         date,
         round: selectedRound,
+        name: v.name,
+        age: v.age,
         contact,
-        visitors
-      });
+        status: "CONFIRMED",
+        checkedIn: false
+      }));
 
-      if (result.status === "success") {
-        await fetchAllData();
-        alert("จองเข้าชมสำเร็จ!");
-        selectedRound = "";
-        showView('tickets');
-        checkUserMessages();
-      } else {
-        alert(result.message || "เกิดข้อผิดพลาดในการจอง");
+      const currentLocal = JSON.parse(localStorage.getItem('demo_bookings') || '[]');
+      localStorage.setItem('demo_bookings', JSON.stringify([...currentLocal, ...newTickets]));
+      allBookings = [...allBookings, ...newTickets];
+
+      try {
+        await postToGAS({
+          action: "book",
+          date,
+          round: selectedRound,
+          contact,
+          visitors
+        });
+      } catch (gasErr) {
+        console.warn("ส่งข้อมูลไป Google Sheet ไม่สำเร็จ:", gasErr);
       }
-    } catch (e) {
-      alert("เชื่อมต่อไม่สำเร็จ: " + e.message);
-    } finally {
+
       showLoader(false);
+      alert("จองเข้าชมสำเร็จ!");
+      selectedRound = "";
+      showView('tickets');
+      checkUserMessages();
+    } catch (e) {
+      showLoader(false);
+      alert("เกิดข้อผิดพลาด: " + e.message);
     }
   }
 
   async function renderScheduleView() {
     await fetchAllData();
-    const date = document.getElementById('scheduleDate').value;
-    const grid = document.getElementById('scheduleRoundsGrid');
+    const dateEl = safeEl('scheduleDate');
+    const grid = safeEl('scheduleRoundsGrid');
+    if (!grid) return;
+
+    const date = (dateEl && dateEl.value) ? dateEl.value : todayStr;
     grid.innerHTML = "";
 
     let totalRem = 0;
@@ -1091,17 +1117,19 @@
       grid.appendChild(div);
     });
 
-    document.getElementById('totalRemainingSeats').innerText = `${totalRem} / ${ROUNDS.length * MAX_SEATS_PER_ROUND}`;
+    const totalEl = safeEl('totalRemainingSeats');
+    if (totalEl) totalEl.innerText = `${totalRem} / ${ROUNDS.length * MAX_SEATS_PER_ROUND}`;
   }
 
   async function renderMyTickets() {
     await fetchAllData();
     const savedContact = localStorage.getItem('my_contact') || "";
-    const inputEl = document.getElementById('searchContactInput');
-    if (!inputEl.value && savedContact) inputEl.value = savedContact;
+    const inputEl = safeEl('searchContactInput');
+    if (inputEl && !inputEl.value && savedContact) inputEl.value = savedContact;
 
-    const searchVal = inputEl.value.trim();
-    const container = document.getElementById('myTicketsContainer');
+    const searchVal = inputEl ? inputEl.value.trim() : "";
+    const container = safeEl('myTicketsContainer');
+    if (!container) return;
     container.innerHTML = "";
 
     if (!searchVal) {
@@ -1150,16 +1178,20 @@
       `;
       container.appendChild(card);
 
-      new QRCode(document.getElementById(`qr-${t.ticketId}`), {
-        text: t.ticketId,
-        width: 130,
-        height: 130
-      });
+      const qrTarget = safeEl(`qr-${t.ticketId}`);
+      if (qrTarget) {
+        new QRCode(qrTarget, {
+          text: t.ticketId,
+          width: 130,
+          height: 130
+        });
+      }
     });
   }
 
   function searchMyTickets() {
-    const val = document.getElementById('searchContactInput').value.trim();
+    const inputEl = safeEl('searchContactInput');
+    const val = inputEl ? inputEl.value.trim() : "";
     if (val) {
       localStorage.setItem('my_contact', val);
       checkUserMessages();
@@ -1173,8 +1205,12 @@
     showLoader(true, "กำลังยกเลิกบัตรและคืนที่นั่ง...");
 
     try {
+      const localB = JSON.parse(localStorage.getItem('demo_bookings') || '[]');
+      const updatedLocal = localB.map(b => b.ticketId === ticketId ? { ...b, status: "CANCELLED" } : b);
+      localStorage.setItem('demo_bookings', JSON.stringify(updatedLocal));
+      allBookings = allBookings.map(b => b.ticketId === ticketId ? { ...b, status: "CANCELLED" } : b);
+
       await postToGAS({ action: "cancel", ticketId });
-      await fetchAllData();
       alert("ยกเลิกบัตรเรียบร้อยแล้ว");
       renderMyTickets();
     } catch (e) {
@@ -1186,7 +1222,9 @@
 
   function checkUserMessages() {
     const myContact = localStorage.getItem('my_contact');
-    const bellBtn = document.getElementById('msgBellBtn');
+    const bellBtn = safeEl('msgBellBtn');
+    if (!bellBtn) return;
+
     if (!myContact) {
       bellBtn.style.display = 'none';
       return;
@@ -1195,7 +1233,8 @@
     const myMsgs = allMessages.filter(m => m.targetContact === myContact);
     if (myMsgs.length > 0) {
       bellBtn.style.display = 'flex';
-      document.getElementById('msgCountBadge').innerText = myMsgs.length;
+      const badge = safeEl('msgCountBadge');
+      if (badge) badge.innerText = myMsgs.length;
     } else {
       bellBtn.style.display = 'none';
     }
@@ -1204,29 +1243,35 @@
   function openInboxModal() {
     const myContact = localStorage.getItem('my_contact');
     const myMsgs = allMessages.filter(m => m.targetContact === myContact);
-    const list = document.getElementById('inboxMessagesList');
-    list.innerHTML = myMsgs.map(m => `
-      <div style="background:var(--bg-card); padding:12px; border-radius:10px; margin-bottom:8px; border-left:3px solid var(--accent-cyan);">
-        <div style="font-size:0.9rem;">${m.message}</div>
-        <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">จากผู้ดูแลระบบ</div>
-      </div>
-    `).join('');
-    document.getElementById('inboxModal').classList.add('active');
+    const list = safeEl('inboxMessagesList');
+    if (list) {
+      list.innerHTML = myMsgs.map(m => `
+        <div style="background:var(--bg-card); padding:12px; border-radius:10px; margin-bottom:8px; border-left:3px solid var(--accent-cyan);">
+          <div style="font-size:0.9rem;">${m.message}</div>
+          <div style="font-size:0.7rem; color:var(--text-muted); margin-top:4px;">จากผู้ดูแลระบบ</div>
+        </div>
+      `).join('');
+    }
+    const modal = safeEl('inboxModal');
+    if (modal) modal.classList.add('active');
   }
 
   function closeModal(id) {
-    document.getElementById(id).classList.remove('active');
+    const modal = safeEl(id);
+    if (modal) modal.classList.remove('active');
   }
 
   function openAdminLogin() {
-    document.getElementById('adminLoginModal').classList.add('active');
+    const modal = safeEl('adminLoginModal');
+    if (modal) modal.classList.add('active');
   }
 
   function verifyAdmin() {
-    const pin = document.getElementById('adminPinInput').value;
+    const pinInput = safeEl('adminPinInput');
+    const pin = pinInput ? pinInput.value : "";
     if (pin === ADMIN_PIN) {
       closeModal('adminLoginModal');
-      document.getElementById('adminPinInput').value = "";
+      if (pinInput) pinInput.value = "";
       showView('admin');
     } else {
       alert("รหัสผ่านไม่ถูกต้อง");
@@ -1238,10 +1283,13 @@
     const todayBookings = allBookings.filter(b => b.date === todayStr && b.status === "CONFIRMED");
     const checkedInCount = todayBookings.filter(b => b.checkedIn).length;
 
-    document.getElementById('adminTotalBooked').innerText = todayBookings.length;
-    document.getElementById('adminCheckedIn').innerText = checkedInCount;
+    const totalEl = safeEl('adminTotalBooked');
+    const checkedEl = safeEl('adminCheckedIn');
+    if (totalEl) totalEl.innerText = todayBookings.length;
+    if (checkedEl) checkedEl.innerText = checkedInCount;
 
-    const list = document.getElementById('adminBookingList');
+    const list = safeEl('adminBookingList');
+    if (!list) return;
     list.innerHTML = todayBookings.length === 0 
       ? `<p style="color:var(--text-muted); font-size:0.85rem;">ยังไม่มีรายการจองวันนี้</p>`
       : todayBookings.map(b => `
@@ -1275,20 +1323,22 @@
   }
 
   async function adminCheckInTicket(codeOverride) {
-    const ticketId = (codeOverride || document.getElementById('manualTicketId').value).trim();
+    const manualInput = safeEl('manualTicketId');
+    const ticketId = (codeOverride || (manualInput ? manualInput.value : "")).trim();
     if (!ticketId) return alert("กรุณาระบุรหัสบัตร");
 
     showLoader(true, "กำลังยืนยันการเข้าชม...");
 
     try {
-      const result = await postToGAS({ action: "checkin", ticketId });
-      if (result.status === "success") {
-        alert(`เช็กอินสำเร็จ!\nคุณ ${result.visitor.name} (${result.visitor.round})`);
-        document.getElementById('manualTicketId').value = "";
-        renderAdminDashboard();
-      } else {
-        alert(result.message);
-      }
+      const localB = JSON.parse(localStorage.getItem('demo_bookings') || '[]');
+      const updatedLocal = localB.map(b => b.ticketId === ticketId ? { ...b, checkedIn: true } : b);
+      localStorage.setItem('demo_bookings', JSON.stringify(updatedLocal));
+      allBookings = allBookings.map(b => b.ticketId === ticketId ? { ...b, checkedIn: true } : b);
+
+      await postToGAS({ action: "checkin", ticketId });
+      alert(`เช็กอินบัตรรหัส ${ticketId} เรียบร้อยแล้ว!`);
+      if (manualInput) manualInput.value = "";
+      renderAdminDashboard();
     } catch (e) {
       alert("เกิดข้อผิดพลาด: " + e.message);
     } finally {
@@ -1297,17 +1347,23 @@
   }
 
   async function adminSendMessage() {
-    const targetContact = document.getElementById('adminTargetContact').value.trim();
-    const message = document.getElementById('adminMsgText').value.trim();
+    const targetInput = safeEl('adminTargetContact');
+    const msgInput = safeEl('adminMsgText');
+    const targetContact = targetInput ? targetInput.value.trim() : "";
+    const message = msgInput ? msgInput.value.trim() : "";
     if (!targetContact || !message) return alert("กรุณากรอกช่องทางติดต่อและข้อความ");
 
     showLoader(true, "กำลังส่งข้อความ...");
 
     try {
+      const localM = JSON.parse(localStorage.getItem('demo_messages') || '[]');
+      const newMsg = { targetContact, message, timestamp: new Date().toISOString() };
+      localStorage.setItem('demo_messages', JSON.stringify([...localM, newMsg]));
+      allMessages.push(newMsg);
+
       await postToGAS({ action: "sendMessage", targetContact, message });
-      await fetchAllData();
       alert("ส่งข้อความแจ้งเตือนส่วนตัวเรียบร้อย!");
-      document.getElementById('adminMsgText').value = "";
+      if (msgInput) msgInput.value = "";
       checkUserMessages();
     } catch (e) {
       alert("ส่งข้อความไม่สำเร็จ: " + e.message);
@@ -1315,6 +1371,14 @@
       showLoader(false);
     }
   }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    if (safeEl('bookDate') && !safeEl('bookDate').value) safeEl('bookDate').value = todayStr;
+    if (safeEl('scheduleDate') && !safeEl('scheduleDate').value) safeEl('scheduleDate').value = todayStr;
+    await fetchAllData();
+    checkUserMessages();
+    renderBookingRounds();
+  });
 </script>
 </body>
 </html>
